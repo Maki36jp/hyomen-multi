@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>表面張力マルチ対戦</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(!window.THREE){document.write('<script src="assets/three.min.js"><\/script>')}</script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    color:#eef4f8;min-height:100dvh;overflow-x:hidden;
+    background:
+      radial-gradient(120% 70% at 50% 18%,#3d5568 0%,#243644 42%,#141f29 78%,#0d151d 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  #scene{position:fixed;inset:0;z-index:0}
+  #scene canvas{display:block}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(90% 75% at 50% 42%,transparent 55%,rgba(4,10,16,.55) 100%)}
+  main{position:relative;z-index:2;max-width:580px;margin:0 auto;min-height:100dvh;
+    display:flex;flex-direction:column;padding:10px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .screen{display:none;flex-direction:column;flex:1;min-height:0}
+  .screen.on{display:flex}
+  .spacer{flex:1;min-height:120px}
+  .panel{background:rgba(13,24,34,.72);border:1px solid rgba(190,220,240,.16);
+    border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:40px}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+
+  /* profile */
+  .profile{padding:12px 14px;display:flex;gap:12px;align-items:center}
+  .rankbadge{--rc1:#f0b285;--rc2:#8a4b1d;flex:0 0 auto;width:58px;height:58px;position:relative;display:grid;place-items:center}
+  .rankbadge .gem{width:40px;height:40px;transform:rotate(45deg);border-radius:9px;
+    background:linear-gradient(135deg,var(--rc1),var(--rc2));
+    box-shadow:0 0 18px var(--rc2),inset 0 0 0 2px rgba(255,255,255,.35),inset -8px -8px 14px rgba(0,0,0,.35)}
+  .rankbadge .gem::after{content:"";position:absolute;inset:7px;border-radius:5px;
+    background:linear-gradient(135deg,rgba(255,255,255,.55),transparent 55%)}
+  .rankbadge span{position:absolute;font-weight:900;font-size:17px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .pinfo{flex:1;min-width:0}
+  .prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #nameInput{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;
+    border-radius:9px;padding:6px 9px;font:inherit;font-weight:700;width:128px;min-height:36px}
+  .rankname{font-weight:900;letter-spacing:.04em}
+  .rate{font-variant-numeric:tabular-nums;color:#bfe0f2;font-weight:700}
+  .sub{font-size:12.5px;color:#a9c2d2;margin-top:3px;line-height:1.5}
+  .coins{flex:0 0 auto;text-align:right}
+  .coins b{font-size:19px;color:#ffd873;font-variant-numeric:tabular-nums}
+  .coins div{font-size:11px;color:#a9c2d2}
+  .expbar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:7px}
+  .expbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#57c8f2,#8ef0c8);transition:width .5s}
+
+  /* home controls */
+  .homebox{padding:14px}
+  .label{font-size:12px;font-weight:800;letter-spacing:.12em;color:#9fc3d8;margin:2px 0 8px}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:11px 0;border-radius:13px;font-weight:900;font-size:16px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#cfe4f0;min-height:48px}
+  .seg button.sel{background:linear-gradient(160deg,#2e7fb8,#1c5d8c);border-color:#7fd0f5;color:#fff;
+    box-shadow:0 6px 18px rgba(46,150,210,.4)}
+  .seg small{display:block;font-size:10.5px;font-weight:700;opacity:.85;margin-top:1px}
+  .band{font-size:12.5px;color:#a9c2d2;margin:10px 2px 0;text-align:center}
+  .band b{color:#dff2fd}
+  .startbtn{width:100%;margin-top:12px;padding:17px;border-radius:16px;font-size:20px;font-weight:900;
+    letter-spacing:.14em;color:#06222f;background:linear-gradient(160deg,#a8ecff,#4fc3ee 55%,#2b9fd8);
+    box-shadow:0 12px 30px rgba(64,180,235,.45),inset 0 1px 0 rgba(255,255,255,.8);min-height:60px}
+  .menubtns{display:flex;gap:8px;margin-top:10px}
+  .menubtns button{flex:1;padding:12px 4px;border-radius:13px;font-weight:800;font-size:14px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);min-height:48px}
+  .equip{font-size:12px;color:#9fc3d8;text-align:center;margin-top:10px}
+  .equip b{color:#e8f5fc}
+
+  /* overlays */
+  .overlay{position:fixed;inset:0;z-index:10;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(5,11,17,.55)}
+  .overlay.on{display:flex}
+  .sheet{width:100%;max-width:580px;max-height:88dvh;overflow-y:auto;border-radius:22px 22px 0 0;
+    background:rgba(15,27,38,.94);border:1px solid rgba(190,220,240,.18);border-bottom:none;
+    padding:16px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  @media(min-width:640px){.overlay{align-items:center}.sheet{border-radius:22px;border-bottom:1px solid rgba(190,220,240,.18)}}
+  .sheet h2{margin:2px 0 12px;font-size:19px;letter-spacing:.06em}
+  .closebtn{float:right;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);
+    font-size:17px;font-weight:900}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{flex:1;padding:11px;border-radius:12px;font-weight:900;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.13);min-height:46px}
+  .tabs button.sel{background:linear-gradient(160deg,#2e7fb8,#1c5d8c);color:#fff;border-color:#7fd0f5}
+  .skingrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .skincard{border-radius:15px;padding:12px;text-align:left;background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.12);min-height:96px;width:100%}
+  .skincard.equipped{border-color:#6fd3f7;box-shadow:0 0 0 1px #6fd3f7,0 8px 20px rgba(64,180,235,.25)}
+  .skincard.locked{opacity:.55}
+  .swatch{width:38px;height:38px;border-radius:50%;margin-bottom:8px;
+    box-shadow:inset -7px -9px 13px rgba(0,0,0,.45),inset 6px 7px 10px rgba(255,255,255,.5),0 5px 12px rgba(0,0,0,.4)}
+  .skincard b{font-size:14.5px;display:block}
+  .skincard small{color:#a9c2d2;font-size:11.5px;line-height:1.45;display:block;margin-top:2px}
+  .rar{font-weight:900;font-size:11px;letter-spacing:.08em}
+  .rar.N{color:#b9c9d4}.rar.R{color:#6fc7f5}.rar.SR{color:#c99bf5}.rar.SSR{color:#ffd873}
+  .eqtag{font-size:11px;font-weight:900;color:#6fd3f7}
+  .gachabtn{width:100%;padding:16px;border-radius:15px;font-size:17px;font-weight:900;color:#2b1c02;
+    background:linear-gradient(160deg,#ffe9a3,#f5c542 60%,#dd9d1e);box-shadow:0 10px 26px rgba(240,190,60,.4);min-height:56px}
+  .gacharesult{text-align:center;padding:18px 8px 8px;min-height:170px}
+  .gacharesult .swatch{width:84px;height:84px;margin:0 auto 12px}
+  .gacharesult .big{font-size:22px;font-weight:900}
+  .pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .how p{line-height:1.85;font-size:14.5px;color:#d7e8f2;margin:0 0 12px}
+  .how b{color:#fff}
+
+  /* matching */
+  .matchbox{padding:22px 18px;text-align:center;margin:auto 0}
+  .ring{width:118px;height:118px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(#57c8f2 calc(var(--p,1)*1turn),rgba(255,255,255,.1) 0)}
+  .ring i{width:98px;height:98px;border-radius:50%;background:#12212e;display:grid;place-items:center;
+    font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;font-style:normal}
+  .slots{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+  .slot{width:76px;padding:10px 4px;border-radius:13px;background:rgba(255,255,255,.06);
+    border:1px dashed rgba(255,255,255,.25);font-size:12px;color:#9fc3d8;min-height:64px}
+  .slot.filled{border-style:solid;border-color:#6fd3f7;color:#fff;font-weight:800}
+  .slot small{display:block;color:#a9c2d2;font-weight:600;margin-top:2px}
+  .ghostbtn{width:100%;padding:14px;border-radius:14px;font-weight:900;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);margin-top:9px;min-height:52px}
+  .danger{color:#ffb3a7}
+
+  /* battle */
+  .players{display:flex;gap:7px;flex-wrap:wrap}
+  .pcard{flex:1 1 0;min-width:86px;padding:8px 9px;border-radius:13px;background:rgba(13,24,34,.72);
+    border:1px solid rgba(190,220,240,.15);backdrop-filter:blur(8px);transition:.25s}
+  .pcard.turn{border-color:#6fd3f7;box-shadow:0 0 0 1px #6fd3f7,0 8px 22px rgba(64,180,235,.35)}
+  .pcard.dead{opacity:.42;filter:grayscale(.8)}
+  .pcard .nm{font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .rt{font-size:11.5px;color:#a9c2d2;font-variant-numeric:tabular-nums}
+  .pcard .st{font-size:11px;font-weight:900;color:#8ef0c8}
+  .pcard.dead .st{color:#ff9d8a}
+  .meterbox{padding:10px 14px 12px;margin-top:9px}
+  .meterrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ml{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums}
+  .ml small{font-size:13px;color:#a9c2d2;font-weight:700}
+  .bulge{font-weight:900;color:#ffd873;font-size:14px;text-align:right}
+  .meter{position:relative;height:15px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:24px;overflow:visible}
+  .meter .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2b9fd8,#7fe0f7);
+    transition:width .25s;box-shadow:0 0 14px rgba(110,210,245,.55)}
+  .meter .fill.over{background:linear-gradient(90deg,#2b9fd8,#ffd873)}
+  .meter .rim{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px;
+    left:88.5%;box-shadow:0 0 8px #fff}
+  .meter .rim span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;
+    font-weight:900;color:#fff;white-space:nowrap}
+  .meterlabels{display:flex;justify-content:space-between;font-size:10.5px;color:#8fb0c2;margin-top:4px}
+  .turnmsg{text-align:center;font-weight:900;font-size:17px;text-shadow:0 2px 12px rgba(0,0,0,.75);
+    padding:10px 6px 2px;min-height:44px}
+  .battlebox{padding:13px 14px}
+  .amount{text-align:center;font-variant-numeric:tabular-nums}
+  .amount b{font-size:40px;font-weight:900}
+  .amount span{font-size:14px;color:#a9c2d2;font-weight:700}
+  .amount .risk{display:block;font-size:12.5px;font-weight:900;color:#8ef0c8;min-height:18px}
+  .amount .risk.warn{color:#ffd873}.amount .risk.danger2{color:#ff9d8a}
+  .holdbtn{width:100%;padding:19px;border-radius:17px;font-size:20px;font-weight:900;letter-spacing:.1em;
+    color:#06222f;background:linear-gradient(160deg,#a8ecff,#4fc3ee 55%,#2b9fd8);min-height:66px;
+    box-shadow:0 12px 30px rgba(64,180,235,.45);touch-action:none;user-select:none;-webkit-user-select:none}
+  .holdbtn.charging{background:linear-gradient(160deg,#ffe9a3,#f5a83c);box-shadow:0 12px 34px rgba(245,168,60,.55)}
+  .subbtns{display:flex;gap:8px;margin-top:9px}
+  .subbtns button{flex:1;padding:12px 4px;border-radius:13px;font-weight:800;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.14);min-height:48px}
+  .log{margin-top:11px;font-size:12.5px;color:#b9d2e0;line-height:1.65;max-height:74px;overflow:hidden}
+  .log div:first-child{color:#fff;font-weight:700}
+  .banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.8);z-index:20;
+    font-size:34px;font-weight:900;letter-spacing:.08em;text-align:center;opacity:0;pointer-events:none;
+    text-shadow:0 4px 26px rgba(0,0,0,.8);transition:.22s;width:92%}
+  .banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .banner small{display:block;font-size:15px;color:#cfe9f7;margin-top:6px;letter-spacing:.04em}
+
+  /* result */
+  .resultbox{padding:20px 18px;margin:auto 0;text-align:center}
+  .resultbox h2{margin:0 0 4px;font-size:30px;letter-spacing:.08em}
+  .resultbox .delta{font-size:16px;font-weight:900;margin-bottom:14px}
+  .standings{text-align:left;margin:0 0 14px}
+  .standings div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;
+    background:rgba(255,255,255,.055);margin-bottom:7px;font-weight:700}
+  .standings .pos{font-weight:900;width:34px;color:#ffd873}
+  .standings .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .standings .rr{color:#a9c2d2;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .rewards{display:flex;gap:8px;margin-bottom:14px}
+  .rewards div{flex:1;background:rgba(255,255,255,.055);border-radius:12px;padding:10px 4px}
+  .rewards b{display:block;font-size:18px}
+  .rewards span{font-size:11px;color:#a9c2d2;font-weight:700}
+  @media(max-height:700px){.spacer{min-height:70px}.ml{font-size:23px}.amount b{font-size:32px}}
+  @media(prefers-reduced-motion:reduce){.pop{animation:none}.banner{transition:none}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="vignette"></div>
+<div class="banner" id="banner"></div>
+
+<main>
+  <!-- HOME -->
+  <section class="screen on" id="scr-home">
+    <div class="panel profile">
+      <div class="rankbadge" id="rankBadge"><div class="gem"></div><span id="rankLetter">B</span></div>
+      <div class="pinfo">
+        <div class="prow">
+          <input id="nameInput" maxlength="12" aria-label="プレイヤー名" placeholder="名前を入力" value="プレイヤー">
+          <span class="rankname" id="rankName">ブロンズ</span>
+          <span class="rate" id="rateText">レート 1000</span>
+        </div>
+        <div class="sub" id="recordText">戦績 0戦 0勝</div>
+        <div class="expbar"><i id="expFill" style="width:0%"></i></div>
+        <div class="sub" id="levelText">Lv1　経験値 0/100　注ぎ単位 10ml</div>
+      </div>
+      <div class="coins"><b id="coinText">300</b><div>コイン</div></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="panel homebox">
+      <div class="label">対戦人数</div>
+      <div class="seg" id="countSeg">
+        <button data-n="2">1v1<small>2人</small></button>
+        <button data-n="3">3人<small>バトル</small></button>
+        <button data-n="4">4人<small>バトル</small></button>
+        <button data-n="5">5人<small>バトル</small></button>
+      </div>
+      <div class="band" id="bandText">レート帯 <b>850〜1150</b>（15秒でCPU戦へ）</div>
+      <button class="startbtn" id="startBtn">マッチング開始</button>
+      <div class="menubtns">
+        <button id="gachaBtn">スキンガチャ</button>
+        <button id="skinBtn">スキン</button>
+        <button id="howBtn">遊び方</button>
+      </div>
+      <div class="equip" id="equipText">装備中：<b>銅ポット</b> ／ <b>透明グラス</b></div>
+    </div>
+  </section>
+
+  <!-- MATCHING -->
+  <section class="screen" id="scr-match">
+    <div class="panel matchbox">
+      <div class="label" style="text-align:center">レート帯マッチング</div>
+      <div class="ring" id="matchRing"><i id="matchCount">15</i></div>
+      <div id="matchMsg" style="font-weight:800">対戦相手を探しています…</div>
+      <div class="band" id="matchBand"></div>
+      <div class="slots" id="matchSlots"></div>
+      <button class="ghostbtn" id="cpuNowBtn">CPU戦で今すぐ始める</button>
+      <button class="ghostbtn danger" id="cancelMatchBtn">キャンセル</button>
+    </div>
+  </section>
+
+  <!-- BATTLE -->
+  <section class="screen" id="scr-battle">
+    <div class="players" id="playerCards"></div>
+    <div class="panel meterbox">
+      <div class="meterrow">
+        <div class="ml"><span id="levelMl">0</span><small> ml</small></div>
+        <div class="bulge" id="bulgeText">水面はまだ低い</div>
+      </div>
+    </div>
+    <div class="turnmsg" id="turnMsg"></div>
+    <div class="spacer"></div>
+    <div class="panel battlebox">
+      <div class="amount">
+        <b id="amountNum">0</b><span> ml 注ぐ</span>
+        <span class="risk" id="riskText">長押しで量をためて、離して注ぐ</span>
+      </div>
+      <button class="holdbtn" id="holdBtn">長押しで注ぐ量をためる</button>
+      <div class="subbtns">
+        <button id="unitBtn">1単位だけ注ぐ</button>
+        <button id="quitBtn">やめる</button>
+      </div>
+      <div class="log" id="battleLog"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="scr-result">
+    <div class="panel resultbox">
+      <h2 id="resultTitle">優勝！</h2>
+      <div class="delta" id="resultDelta"></div>
+      <div class="standings" id="standings"></div>
+      <div class="rewards">
+        <div><b id="rewardCoins">+0</b><span>コイン</span></div>
+        <div><b id="rewardExp">+0</b><span>経験値</span></div>
+        <div><b id="rewardUnit">10ml</b><span>注ぎ単位</span></div>
+      </div>
+      <button class="startbtn" id="rematchBtn" style="margin-top:0">もう1戦</button>
+      <button class="ghostbtn" id="homeBtn">ホームへ</button>
+    </div>
+  </section>
+</main>
+
+<!-- GACHA -->
+<div class="overlay" id="ov-gacha">
+  <div class="sheet">
+    <button class="closebtn" data-close="ov-gacha">×</button>
+    <h2>スキンガチャ</h2>
+    <div class="gacharesult" id="gachaResult">
+      <div class="swatch" style="background:radial-gradient(circle at 32% 28%,#fff8,#0000 45%),linear-gradient(140deg,#8a97a3,#3c4a55)"></div>
+      <div class="big">？？？</div>
+      <div class="sub">注ぐ容器とグラスのスキンが当たる<br>重複したらコイン還元</div>
+    </div>
+    <button class="gachabtn" id="pullBtn">1回引く（100コイン）</button>
+    <div class="band">所持コイン <b id="gachaCoins">300</b>　/　SSR 5%・SR 12%・R 28%・N 55%</div>
+  </div>
+</div>
+
+<!-- SKINS -->
+<div class="overlay" id="ov-skins">
+  <div class="sheet">
+    <button class="closebtn" data-close="ov-skins">×</button>
+    <h2>スキン</h2>
+    <div class="tabs">
+      <button id="tabPot" class="sel">注ぐ容器</button>
+      <button id="tabGlass">グラス</button>
+    </div>
+    <div class="skingrid" id="skinGrid"></div>
+  </div>
+</div>
+
+<!-- HOW -->
+<div class="overlay" id="ov-how">
+  <div class="sheet how">
+    <button class="closebtn" data-close="ov-how">×</button>
+    <h2>遊び方</h2>
+    <p>空のグラスに、全員で<b>交互に水を注いでいく</b>対戦です。グラスの縁は<b>500ml</b>。縁を超えても表面張力で少しだけ盛り上がりますが、その限界は毎試合ちがいます。</p>
+    <p><b>長押し</b>で注ぐ量をためて、離すと注ぎます。長く押すほど速くたまるので、欲張りすぎ注意。溢れさせた人は<b>脱落</b>。脱落者が出たらグラスは430mlまで戻って、残った人で続けます。最後まで残った人が優勝です。</p>
+    <p>勝敗と順位で<b>レート</b>が動き、ブロンズからプレデターまでランクが上がります。マッチングはレート帯で行い、<b>15秒</b>見つからなければ同じくらいの強さのCPU戦になります。</p>
+    <p>対戦で<b>経験値</b>がたまってレベルアップすると、注ぐ単位が細かくなります（Lv1は10ml単位、Lv6以上は1ml単位）。コインは<b>スキンガチャ</b>に使えます。</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+var SERVER = "https://maki36-multi.maiki-kakiuchi210306.workers.dev";
+var $ = function(id){ return document.getElementById(id); };
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function randi(a,b){ return Math.floor(rand(a,b+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function num(v,def){ var n=Number(v); return isFinite(n)?n:(def||0); }
+
+/* ---------- profile / save ---------- */
+var playerId = localStorage.getItem("maki36_player_id");
+if(!playerId){
+  playerId = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+  localStorage.setItem("maki36_player_id", playerId);
+}
+var SAVE_KEY = "maki36_hyomen_multi_v1";
+var profile = { name:"プレイヤー", rate:1000, wins:0, games:0, coins:300,
+  level:1, exp:0, owned:["pot-copper","glass-clear"], equipPot:"pot-copper", equipGlass:"glass-clear" };
+try{
+  var saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  if(saved) for(var k in saved) profile[k] = saved[k];
+}catch(e){}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); }catch(e){} }
+
+var RANKS = [
+  {min:2800,name:"プレデター",letter:"P",c1:"#ff5f4a",c2:"#8f1305"},
+  {min:2400,name:"マスター",letter:"M",c1:"#c99bf5",c2:"#5b21a8"},
+  {min:2000,name:"ダイヤ",letter:"D",c1:"#a8ecff",c2:"#2477b8"},
+  {min:1700,name:"プラチナ",letter:"Pt",c1:"#c8f5e8",c2:"#2e8f7a"},
+  {min:1400,name:"ゴールド",letter:"G",c1:"#ffe9a3",c2:"#b97e0e"},
+  {min:1200,name:"シルバー",letter:"S",c1:"#eef4f8",c2:"#7d93a5"},
+  {min:0,name:"ブロンズ",letter:"B",c1:"#f0b285",c2:"#8a4b1d"}
+];
+function rankOf(rate){ for(var i=0;i<RANKS.length;i++) if(rate>=RANKS[i].min) return RANKS[i]; return RANKS[RANKS.length-1]; }
+function unitOf(level){ return [10,10,8,5,3,2][clamp(level,1,6)] || 1; }
+function expNeed(level){ return level*100; }
+
+/* ---------- skins ---------- */
+var SKINS = [
+  {id:"pot-copper",type:"pot",name:"銅ポット",rar:"N",desc:"使い込んだ銅の艶",color:0xb87333,metal:.95,rough:.32,op:1,css:"linear-gradient(140deg,#e8a06a,#8a4b1d)"},
+  {id:"pot-iron",type:"pot",name:"黒鉄ケトル",rar:"N",desc:"重厚な黒鉄",color:0x2b2f33,metal:.85,rough:.45,op:1,css:"linear-gradient(140deg,#5a646c,#14181c)"},
+  {id:"pot-celadon",type:"pot",name:"青磁ポット",rar:"R",desc:"淡い青緑の釉薬",color:0x9fc8b8,metal:.05,rough:.18,op:1,css:"linear-gradient(140deg,#cfe8da,#6fa58f)"},
+  {id:"pot-porcelain",type:"pot",name:"白磁ポット",rar:"R",desc:"真っ白な磁器",color:0xf4f6f7,metal:.02,rough:.12,op:1,css:"linear-gradient(140deg,#ffffff,#c3ced4)"},
+  {id:"pot-crimson",type:"pot",name:"紅釉ポット",rar:"R",desc:"深い赤の釉薬",color:0x8e2233,metal:.1,rough:.2,op:1,css:"linear-gradient(140deg,#d84a5f,#5e1220)"},
+  {id:"pot-jade",type:"pot",name:"翡翠ポット",rar:"SR",desc:"透き通る緑の石",color:0x2fae7d,metal:.15,rough:.15,op:.92,css:"linear-gradient(140deg,#7fe8bb,#14734e)"},
+  {id:"pot-gold",type:"pot",name:"黄金ポット",rar:"SSR",desc:"まぶしい純金",color:0xf5c542,metal:1,rough:.14,op:1,css:"linear-gradient(140deg,#ffe9a3,#c98f0e)"},
+  {id:"pot-crystal",type:"pot",name:"水晶ポット",rar:"SSR",desc:"氷のような透明感",color:0xcfeef7,metal:.1,rough:.05,op:.45,css:"linear-gradient(140deg,#eaf9ff,#8fc8dd)"},
+  {id:"glass-clear",type:"glass",name:"透明グラス",rar:"N",desc:"王道のクリア",color:0xdff2fa,metal:0,rough:.05,op:.15,css:"linear-gradient(140deg,#ffffff,#a9c9d8)"},
+  {id:"glass-smoke",type:"glass",name:"スモークグラス",rar:"N",desc:"渋い灰色",color:0x8a97a3,metal:0,rough:.08,op:.42,css:"linear-gradient(140deg,#c3ced4,#55636d)"},
+  {id:"glass-amber",type:"glass",name:"琥珀グラス",rar:"R",desc:"夕日のような琥珀色",color:0xd98a2b,metal:0,rough:.06,op:.45,css:"linear-gradient(140deg,#ffcf7d,#a35c0e)"},
+  {id:"glass-deep",type:"glass",name:"深海グラス",rar:"R",desc:"深い海の青",color:0x1d5f8f,metal:0,rough:.06,op:.48,css:"linear-gradient(140deg,#5fb4e8,#0e3a5c)"},
+  {id:"glass-emerald",type:"glass",name:"翠玉グラス",rar:"SR",desc:"エメラルドの輝き",color:0x1fae7d,metal:0,rough:.05,op:.46,css:"linear-gradient(140deg,#7fe8bb,#0e6e4c)"},
+  {id:"glass-ruby",type:"glass",name:"紅玉グラス",rar:"SR",desc:"ルビーの赤",color:0xc22440,metal:0,rough:.05,op:.46,css:"linear-gradient(140deg,#ff8fa3,#7d1226)"},
+  {id:"glass-diamond",type:"glass",name:"ダイヤカット",rar:"SSR",desc:"カット面が光を散らす",color:0xeaf9ff,metal:.1,rough:.02,op:.3,css:"linear-gradient(140deg,#ffffff,#9fd8ee)"},
+  {id:"glass-aurora",type:"glass",name:"オーロラグラス",rar:"SSR",desc:"虹色に揺れる膜",color:0xb48ef0,metal:.2,rough:.04,op:.4,css:"linear-gradient(140deg,#a8ecff,#c99bf5 55%,#8ef0c8)"}
+];
+function skinById(id){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) return SKINS[i]; return SKINS[0]; }
+
+/* ---------- audio ---------- */
+var AC = null, pourNode = null;
+function audio(){
+  if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC && AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tone(f,t0,dur,type,vol){
+  var ac=audio(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||"sine"; o.frequency.value=f;
+  g.gain.setValueAtTime(0,ac.currentTime+t0);
+  g.gain.linearRampToValueAtTime(vol||.12,ac.currentTime+t0+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t0+dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(ac.currentTime+t0); o.stop(ac.currentTime+t0+dur+.05);
+}
+function noiseBurst(dur,freq,vol){
+  var ac=audio(); if(!ac) return;
+  var len=ac.sampleRate*dur, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq; f.Q.value=.7;
+  var g=ac.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function pourSound(on){
+  var ac=audio(); if(!ac) return;
+  if(on && !pourNode){
+    var len=ac.sampleRate*2, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0), last=0;
+    for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+.04*w)/1.04; d[i]=last*3.2; }
+    var src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
+    var f=ac.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1400; f.Q.value=.5;
+    var g=ac.createGain(); g.gain.setValueAtTime(0,ac.currentTime);
+    g.gain.linearRampToValueAtTime(.16,ac.currentTime+.15);
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+    pourNode={src:src,g:g};
+  }else if(!on && pourNode){
+    var p=pourNode; pourNode=null;
+    p.g.gain.linearRampToValueAtTime(0,ac.currentTime+.18);
+    setTimeout(function(){ try{p.src.stop();}catch(e){} },260);
+  }
+}
+function vibrate(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }
+
+/* ---------- three.js scene ---------- */
+var scene, camera, renderer, glassMat, waterMat, surfaceMat, potMat, potGroup, streamMesh,
+    waterMesh, surfaceMesh, domeMesh, ripple1, ripple2, puddleMesh, decorMat, decorGroup,
+    bubbles=[], splash, splashVel=[], displayLevel=0, targetLevel=0, pouring=false,
+    potTilt=0, potTiltTarget=0, overflowFx=0, clockT=0;
+var GLASS_BOTTOM=0.30, GLASS_H=2.68, RIM_Y=GLASS_BOTTOM+GLASS_H;
+
+function envTexture(){
+  var c=document.createElement("canvas"); c.width=512; c.height=256;
+  var g=c.getContext("2d");
+  var grad=g.createLinearGradient(0,0,0,256);
+  grad.addColorStop(0,"#5a7488"); grad.addColorStop(.45,"#22333f"); grad.addColorStop(1,"#0a1219");
+  g.fillStyle=grad; g.fillRect(0,0,512,256);
+  function strip(x,w,a){
+    var lg=g.createLinearGradient(x,0,x+w,0);
+    lg.addColorStop(0,"rgba(255,255,255,0)"); lg.addColorStop(.5,"rgba(255,255,255,"+a+")");
+    lg.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=lg; g.fillRect(x,18,w,150);
+  }
+  strip(60,44,.95); strip(210,20,.6); strip(330,64,.85); strip(455,16,.5);
+  g.fillStyle="rgba(140,210,245,.35)"; g.fillRect(0,150,512,26);
+  var tex=new THREE.CanvasTexture(c);
+  tex.mapping=THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+function tubeBetween(a,b,r1,r2,mat){
+  var dir=new THREE.Vector3().subVectors(b,a), len=dir.length();
+  var geo=new THREE.CylinderGeometry(r2,r1,len,24,1);
+  var mesh=new THREE.Mesh(geo,mat);
+  mesh.position.copy(a).addScaledVector(dir,.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  return mesh;
+}
+function initScene(){
+  var holder=$("scene");
+  scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x16232e,11,20);
+  camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,60);
+  camera.position.set(0,3.35,11.6);
+  camera.lookAt(0,2.05,0);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  holder.appendChild(renderer.domElement);
+  scene.environment=envTexture();
+
+  scene.add(new THREE.HemisphereLight(0xbfe0f2,0x1a2630,.75));
+  var key=new THREE.DirectionalLight(0xffffff,1.35);
+  key.position.set(4.5,7,5); key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);
+  scene.add(key);
+  var rim=new THREE.PointLight(0x6fd3f7,1.5,16); rim.position.set(-4.5,3.6,-2.5); scene.add(rim);
+  var fill=new THREE.PointLight(0xffe2b8,.55,14); fill.position.set(-3.5,2,5); scene.add(fill);
+  var top=new THREE.PointLight(0xffffff,.7,12); top.position.set(0,6.5,2); scene.add(top);
+
+  /* table */
+  var table=new THREE.Mesh(new THREE.CircleGeometry(7.5,64),
+    new THREE.MeshStandardMaterial({color:0x1c2b37,roughness:.32,metalness:.25,envMapIntensity:.7}));
+  table.rotation.x=-Math.PI/2; table.position.y=-0.02; table.receiveShadow=true; scene.add(table);
+  var ringGlow=new THREE.Mesh(new THREE.RingGeometry(1.72,1.8,72),
+    new THREE.MeshBasicMaterial({color:0x57c8f2,transparent:true,opacity:.35,side:THREE.DoubleSide}));
+  ringGlow.rotation.x=-Math.PI/2; ringGlow.position.y=0.001; scene.add(ringGlow);
+  var blob=new THREE.Mesh(new THREE.CircleGeometry(1.45,48),
+    new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.42}));
+  blob.rotation.x=-Math.PI/2; blob.position.y=0.004; scene.add(blob);
+  puddleMesh=new THREE.Mesh(new THREE.CircleGeometry(1,56),
+    new THREE.MeshPhysicalMaterial({color:0x7fcbe8,transparent:true,opacity:.5,roughness:.05,clearcoat:1}));
+  puddleMesh.rotation.x=-Math.PI/2; puddleMesh.position.y=0.01; if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
+  scene.add(puddleMesh);
+
+  /* glass (lathe with wall thickness) */
+  var pts=[[0,0],[.88,0],[1.0,.05],[1.05,.22],[1.09,.6],[1.16,1.6],[1.22,2.6],[1.25,2.94],[1.25,3.0],
+           [1.13,3.0],[1.12,2.9],[1.05,1.6],[.98,.6],[.94,.34],[.86,.27],[0,.27]]
+           .map(function(p){ return new THREE.Vector2(p[0],p[1]); });
+  glassMat=new THREE.MeshPhysicalMaterial({color:0xdff2fa,transparent:true,opacity:.15,roughness:.05,
+    metalness:0,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.9,side:THREE.DoubleSide,depthWrite:false});
+  var glass=new THREE.Mesh(new THREE.LatheGeometry(pts,96),glassMat);
+  glass.renderOrder=4; scene.add(glass);
+  /* thick base */
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(.96,.9,.24,72),
+    new THREE.MeshPhysicalMaterial({color:0xcfe8f2,transparent:true,opacity:.4,roughness:.08,
+      clearcoat:1,envMapIntensity:1.6,depthWrite:false}));
+  base.position.y=.13; base.renderOrder=3; scene.add(base);
+  /* rim highlight */
+  var rimRing=new THREE.Mesh(new THREE.TorusGeometry(1.19,.028,14,96),
+    new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:.03,
+      clearcoat:1,envMapIntensity:2.2,depthWrite:false}));
+  rimRing.rotation.x=Math.PI/2; rimRing.position.y=3.0; rimRing.renderOrder=5; scene.add(rimRing);
+  /* decorative cut rings (skin accent) */
+  decorMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.045});
+  decorGroup=new THREE.Group();
+  [0.75,1.35,1.95,2.5].forEach(function(y){
+    var r=1.02+y*.075;
+    var t=new THREE.Mesh(new THREE.TorusGeometry(r,.012,8,80),decorMat);
+    t.rotation.x=Math.PI/2; t.position.y=y; decorGroup.add(t);
+  });
+  for(var i=0;i<0;i++){
+    var a=i/16*Math.PI*2;
+    var line=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,2.3,6),decorMat);
+    line.position.set(Math.cos(a)*1.14,1.62,Math.sin(a)*1.14);
+    line.rotation.z=Math.cos(a)*.055; line.rotation.x=-Math.sin(a)*.055;
+    decorGroup.add(line);
+  }
+  scene.add(decorGroup);
+  /* condensation */
+  var dropMat=new THREE.MeshPhysicalMaterial({color:0xeaf7fd,transparent:true,opacity:.32,roughness:.03,clearcoat:1,envMapIntensity:2});
+  for(var d=0;d<34;d++){
+    var ang=rand(0,Math.PI*2), yy=rand(.5,2.8), rr=1.03+yy*.075;
+    var drop=new THREE.Mesh(new THREE.SphereGeometry(rand(.014,.034),10,10),dropMat);
+    drop.position.set(Math.cos(ang)*rr,yy,Math.sin(ang)*rr);
+    drop.scale.y=rand(1,1.7); scene.add(drop);
+  }
+
+  /* water */
+  waterMat=new THREE.MeshPhysicalMaterial({color:0x4fa8d8,transparent:true,opacity:.52,roughness:.06,
+    metalness:0,clearcoat:1,envMapIntensity:1.3,depthWrite:false});
+  waterMesh=new THREE.Mesh(new THREE.CylinderGeometry(1.09,.93,1,72,1,true),waterMat);
+  waterMesh.renderOrder=2; scene.add(waterMesh);
+  surfaceMat=new THREE.MeshPhysicalMaterial({color:0xbfe9fa,transparent:true,opacity:.72,roughness:.03,
+    clearcoat:1,envMapIntensity:2.1,depthWrite:false,side:THREE.DoubleSide});
+  surfaceMesh=new THREE.Mesh(new THREE.CircleGeometry(1.09,72),surfaceMat);
+  surfaceMesh.rotation.x=-Math.PI/2; surfaceMesh.renderOrder=3; scene.add(surfaceMesh);
+  domeMesh=new THREE.Mesh(new THREE.SphereGeometry(1.1,64,32,0,Math.PI*2,0,Math.PI/2),
+    new THREE.MeshPhysicalMaterial({color:0xa8def5,transparent:true,opacity:.6,roughness:.03,
+      clearcoat:1,envMapIntensity:2.3,depthWrite:false}));
+  domeMesh.position.y=RIM_Y; domeMesh.scale.set(1,.001,1); domeMesh.renderOrder=3; scene.add(domeMesh);
+  var rippleMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide});
+  ripple1=new THREE.Mesh(new THREE.RingGeometry(.92,1,64),rippleMat.clone());
+  ripple2=new THREE.Mesh(new THREE.RingGeometry(.92,1,64),rippleMat.clone());
+  [ripple1,ripple2].forEach(function(r){ r.rotation.x=-Math.PI/2; r.renderOrder=4; scene.add(r); });
+  /* bubbles */
+  var bubMat=new THREE.MeshBasicMaterial({color:0xeaf7fd,transparent:true,opacity:.55});
+  for(var b=0;b<42;b++){
+    var bub=new THREE.Mesh(new THREE.SphereGeometry(rand(.016,.045),10,10),bubMat);
+    bub.position.set(rand(-.8,.8),rand(.4,2.6),rand(-.8,.8));
+    bub.userData.speed=rand(.15,.5);
+    bubbles.push(bub); scene.add(bub);
+  }
+
+  /* pot / kettle with spout */
+  potMat=new THREE.MeshPhysicalMaterial({color:0xb87333,metalness:.95,roughness:.32,clearcoat:.6,
+    envMapIntensity:1.7,transparent:true});
+  potGroup=new THREE.Group();
+  potGroup.position.set(.12,4.05,0); potGroup.scale.set(.74,.74,.74);
+  var bodyPts=[[0,-.62],[.5,-.6],[.78,-.38],[.88,0],[.82,.42],[.6,.68],[.34,.8],[0,.84]]
+    .map(function(p){ return new THREE.Vector2(p[0],p[1]); });
+  var body=new THREE.Mesh(new THREE.LatheGeometry(bodyPts,64),potMat);
+  body.position.set(1.28,.28,0); body.castShadow=true; potGroup.add(body);
+  var spout=tubeBetween(new THREE.Vector3(.78,.42,0),new THREE.Vector3(0,0,0),.17,.075,potMat);
+  spout.castShadow=true; potGroup.add(spout);
+  var spoutLip=new THREE.Mesh(new THREE.TorusGeometry(.075,.022,10,28),potMat);
+  spoutLip.position.set(0,0,0); spoutLip.rotation.y=Math.PI/2.6; potGroup.add(spoutLip);
+  var handle=new THREE.Mesh(new THREE.TorusGeometry(.52,.07,14,48,Math.PI*1.15),potMat);
+  handle.position.set(1.95,.42,0); handle.rotation.z=-.5; handle.castShadow=true; potGroup.add(handle);
+  var lid=new THREE.Mesh(new THREE.SphereGeometry(.36,40,24),potMat);
+  lid.scale.y=.42; lid.position.set(1.28,1.1,0); potGroup.add(lid);
+  var knob=new THREE.Mesh(new THREE.SphereGeometry(.11,24,18),potMat);
+  knob.position.set(1.28,1.28,0); potGroup.add(knob);
+  var band=new THREE.Mesh(new THREE.TorusGeometry(.87,.03,10,64),potMat);
+  band.rotation.x=Math.PI/2; band.position.set(1.28,.28,0); potGroup.add(band);
+  scene.add(potGroup);
+
+  /* stream */
+  streamMesh=new THREE.Mesh(new THREE.CylinderGeometry(.032,.045,1,16,1,true),
+    new THREE.MeshPhysicalMaterial({color:0xa8def5,transparent:true,opacity:0,roughness:.03,
+      clearcoat:1,envMapIntensity:2,depthWrite:false}));
+  streamMesh.renderOrder=4; scene.add(streamMesh);
+
+  /* splash particles */
+  var N=260, pos=new Float32Array(N*3);
+  for(var i2=0;i2<N;i2++){ pos[i2*3+1]=-10; splashVel.push(new THREE.Vector3()); }
+  var sGeo=new THREE.BufferGeometry();
+  sGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  splash=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xcfeefb,size:.055,transparent:true,opacity:.9}));
+  splash.frustumCulled=false; scene.add(splash);
+
+  applySkins();
+  updateWater(0);
+  addEventListener("resize",function(){
+    camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+  requestAnimationFrame(tick);
+}
+function applySkins(){
+  var pot=skinById(profile.equipPot), gl=skinById(profile.equipGlass);
+  if(potMat){
+    potMat.color.setHex(pot.color); potMat.metalness=pot.metal; potMat.roughness=pot.rough;
+    potMat.opacity=pot.op; potMat.needsUpdate=true;
+  }
+  if(glassMat){
+    glassMat.color.setHex(gl.color); glassMat.opacity=gl.op; glassMat.roughness=gl.rough;
+    glassMat.metalness=gl.metal; glassMat.needsUpdate=true;
+    decorMat.color.setHex(gl.color);
+    decorMat.opacity=.3; if(decorGroup) decorGroup.visible=(gl.id==="glass-diamond"||gl.id==="glass-aurora");
+  }
+}
+function waterTopY(level){
+  return GLASS_BOTTOM + GLASS_H*clamp(level,0,500)/500;
+}
+function updateWater(level){
+  displayLevel=level;
+  if(!waterMesh) return;
+  var frac=clamp(level,0,500)/500, h=Math.max(GLASS_H*frac,.001);
+  var scaleR=(0.94+0.16*frac)/1.09;
+  waterMesh.scale.set(scaleR,h,scaleR);
+  waterMesh.position.y=GLASS_BOTTOM+h/2;
+  waterMesh.visible=level>1;
+  var topY=waterTopY(level);
+  surfaceMesh.scale.set(scaleR,scaleR,1);
+  surfaceMesh.position.y=topY+.002;
+  surfaceMesh.visible=level>1 && level<=500;
+  var over=clamp(level-500,0,80);
+  domeMesh.visible=over>0;
+  domeMesh.scale.set(.98,.02+over/65*.34,.98);
+  ripple1.position.y=topY+.012; ripple2.position.y=topY+.012;
+  var rs=scaleR*1.02;
+  ripple1.scale.set(rs,rs,1); ripple2.scale.set(rs,rs,1);
+}
+var lastTick=performance.now();
+function tick(now){
+  requestAnimationFrame(tick);
+  var dt=Math.min((now-lastTick)/1000,.05); lastTick=now; clockT+=dt;
+  if(Math.abs(displayLevel-targetLevel)>.05 && !pourAnim.active){
+    updateWater(displayLevel+(targetLevel-displayLevel)*Math.min(1,dt*7));
+  }
+  potTilt+=(potTiltTarget-potTilt)*Math.min(1,dt*6);
+  var bob=Math.sin(clockT*1.4)*.035;
+  potGroup.position.y=4.05+bob-(pouring?.12:0);
+  potGroup.rotation.z=potTilt+Math.sin(clockT*1.1)*.012;
+  /* stream from spout tip to surface */
+  var tip=new THREE.Vector3(.12,potGroup.position.y,0);
+  var surfY=Math.max(waterTopY(displayLevel),GLASS_BOTTOM+.05);
+  var len=tip.y-surfY;
+  streamMesh.position.set(tip.x-.05,(tip.y+surfY)/2,0);
+  streamMesh.scale.set(pouring?1:.001,len,1);
+  streamMesh.material.opacity+=(((pouring)?.78:0)-streamMesh.material.opacity)*Math.min(1,dt*10);
+  streamMesh.rotation.z=.045;
+  /* ripples */
+  [ripple1,ripple2].forEach(function(r,i){
+    var ph=((clockT*.9)+i*.5)%1;
+    var s=(.25+ph*.75)*(0.94+0.16*clamp(displayLevel,0,500)/500);
+    r.scale.set(s,s,1);
+    r.material.opacity=pouring?(1-ph)*.55:Math.max(0,r.material.opacity-dt*.8);
+  });
+  /* dome tremble near limit */
+  if(displayLevel>500){
+    var tremble=1+Math.sin(clockT*22)*.006*(displayLevel-500)/40;
+    domeMesh.scale.x=.98*tremble; domeMesh.scale.z=.98*tremble;
+  }
+  /* bubbles */
+  var topY2=waterTopY(displayLevel);
+  bubbles.forEach(function(b){
+    b.visible=displayLevel>25;
+    if(!b.visible) return;
+    b.position.y+=b.userData.speed*dt*(pouring?2.2:.7);
+    b.position.x+=Math.sin(clockT*3+b.position.z*8)*dt*.05;
+    if(b.position.y>topY2-.06){
+      b.position.y=GLASS_BOTTOM+.08;
+      var a=rand(0,Math.PI*2), rr=rand(0,.72);
+      b.position.x=Math.cos(a)*rr; b.position.z=Math.sin(a)*rr;
+    }
+  });
+  /* splash particles */
+  var pos=splash.geometry.attributes.position.array;
+  for(var i=0;i<splashVel.length;i++){
+    if(pos[i*3+1]<-5) continue;
+    splashVel[i].y-=7.5*dt;
+    pos[i*3]+=splashVel[i].x*dt; pos[i*3+1]+=splashVel[i].y*dt; pos[i*3+2]+=splashVel[i].z*dt;
+    if(pos[i*3+1]<0.02){ pos[i*3+1]=-10; }
+  }
+  splash.geometry.attributes.position.needsUpdate=true;
+  if(pouring && Math.random()<.75) spawnSplash(2,waterTopY(displayLevel),.55,1.5);
+  if(overflowFx>0){
+    overflowFx-=dt;
+    spawnSplash(7,RIM_Y,1.9,2.6);
+    var ps=Math.min(2.5,puddleMesh.scale.x+dt*1.6);
+    puddleMesh.scale.set(ps,ps,1);
+  }
+  camera.position.x=Math.sin(clockT*.22)*.16;
+  camera.lookAt(0,2.05,0);
+  renderer.render(scene,camera);
+}
+function spawnSplash(n,y,spread,up){
+  if(!splash) return;
+  var pos=splash.geometry.attributes.position.array, placed=0;
+  for(var i=0;i<splashVel.length && placed<n;i++){
+    if(pos[i*3+1]>-5) continue;
+    var a=rand(0,Math.PI*2), rr=rand(0,.5);
+    pos[i*3]=Math.cos(a)*rr; pos[i*3+1]=y+.03; pos[i*3+2]=Math.sin(a)*rr;
+    splashVel[i].set(Math.cos(a)*rand(.2,spread),rand(.6,up),Math.sin(a)*rand(.2,spread));
+    placed++;
+  }
+}
+
+/* pour animation */
+var pourAnim={active:false};
+function animatePour(fromLevel,toLevel,overflow,cb){
+  if(!waterMesh){
+    targetLevel=toLevel; displayLevel=toLevel;
+    if(overflow){ noiseBurst(.7,700,.4); vibrate([90,40,140]); showBanner("溢れた！！",""); }
+    setTimeout(cb,overflow?750:320); return;
+  }
+  pourAnim.active=true; pouring=true; potTiltTarget=.42;
+  pourSound(true);
+  var dur=clamp(.75+Math.abs(toLevel-fromLevel)/130,.85,2.1)*1000;
+  var start=performance.now(), crossed=false;
+  function step(now){
+    var t=clamp((now-start)/dur,0,1);
+    var e=1-Math.pow(1-t,2.2);
+    var lvl=fromLevel+(toLevel-fromLevel)*e;
+    updateWater(lvl);
+    if(overflow && !crossed && lvl>500){
+      crossed=true; overflowFx=1.1;
+      noiseBurst(.7,700,.4); vibrate([90,40,140]);
+      showBanner("溢れた！！","");
+    }
+    if(t<1){ requestAnimationFrame(step); return; }
+    pouring=false; potTiltTarget=0; pourSound(false); pourAnim.active=false;
+    targetLevel=toLevel; updateWater(toLevel);
+    setTimeout(cb,overflow?750:320);
+  }
+  requestAnimationFrame(step);
+}
+function showBanner(main,sub){
+  var b=$("banner");
+  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");
+  b.classList.add("on");
+  clearTimeout(showBanner._t);
+  showBanner._t=setTimeout(function(){ b.classList.remove("on"); },1500);
+}
+
+/* ---------- UI helpers ---------- */
+function showScreen(id){
+  ["scr-home","scr-match","scr-battle","scr-result"].forEach(function(s){
+    $(s).classList.toggle("on",s===id);
+  });
+}
+function refreshHome(){
+  var r=rankOf(profile.rate);
+  $("rankBadge").style.setProperty("--rc1",r.c1);
+  $("rankBadge").style.setProperty("--rc2",r.c2);
+  $("rankLetter").textContent=r.letter;
+  $("rankName").textContent=r.name;
+  $("rankName").style.color=r.c1;
+  $("rateText").textContent="レート "+profile.rate;
+  $("nameInput").value=profile.name;
+  $("recordText").textContent="戦績 "+profile.games+"戦 "+profile.wins+"勝"+
+    (profile.games?"（勝率"+Math.round(profile.wins/profile.games*100)+"%）":"");
+  $("coinText").textContent=profile.coins;
+  $("gachaCoins").textContent=profile.coins;
+  var need=expNeed(profile.level);
+  $("expFill").style.width=(profile.level>=10?100:clamp(profile.exp/need*100,0,100))+"%";
+  $("levelText").textContent="Lv"+profile.level+
+    (profile.level>=10?"（MAX）":"　経験値 "+profile.exp+"/"+need)+
+    "　注ぎ単位 "+unitOf(profile.level)+"ml";
+  $("bandText").innerHTML="レート帯 <b>"+(profile.rate-150)+"〜"+(profile.rate+150)+
+    "</b>（15秒でCPU戦へ）";
+  $("equipText").innerHTML="装備中：<b>"+skinById(profile.equipPot).name+"</b> ／ <b>"+
+    skinById(profile.equipGlass).name+"</b>";
+  document.querySelectorAll("#countSeg button").forEach(function(b){
+    b.classList.toggle("sel",+b.dataset.n===matchCount);
+  });
+}
+
+/* ---------- matchmaking ---------- */
+var matchCount=2, matchTimer=null, matchDeadline=0, online=null, matchGen=0;
+var CPU_NAMES=["あおい","レン","ミオ","カイト","ユキ","ソラ","ハル","リン","ダイチ","ノア","ツバサ","メイ"];
+function startMatching(){
+  audio(); tone(660,0,.15,"sine",.08); tone(880,.1,.18,"sine",.08);
+  showScreen("scr-match");
+  var gen=++matchGen;
+  online=null;
+  var slots=$("matchSlots"); slots.innerHTML="";
+  for(var i=0;i<matchCount;i++){
+    var d=document.createElement("div"); d.className="slot";
+    d.innerHTML=(i===0?escapeHtml(profile.name):"探し中…")+"<small>"+
+      (i===0?"レート "+profile.rate:"")+"</small>";
+    if(i===0) d.classList.add("filled");
+    slots.appendChild(d);
+  }
+  $("matchMsg").textContent="対戦相手を探しています…";
+  $("matchBand").innerHTML="レート帯 <b>"+(profile.rate-150)+"〜"+(profile.rate+150)+"</b>";
+  matchDeadline=Date.now()+15000;
+  updateMatchClock();
+  clearInterval(matchTimer);
+  matchTimer=setInterval(function(){
+    if(gen!==matchGen){ clearInterval(matchTimer); return; }
+    updateMatchClock();
+    var elapsed=15-(matchDeadline-Date.now())/1000;
+    var widen=Math.floor(elapsed)*20;
+    $("matchBand").innerHTML="レート帯 <b>"+(profile.rate-150-widen)+"〜"+(profile.rate+150+widen)+"</b> に拡大中";
+    if(Date.now()>=matchDeadline){
+      clearInterval(matchTimer);
+      leaveOnline();
+      $("matchMsg").textContent="見つからなかったのでCPU戦に切り替えます";
+      setTimeout(function(){ if(gen===matchGen) startCpuBattle(); },900);
+    }
+  },200);
+  /* online attempt */
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },6000);
+  fetch(SERVER+"/join",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({player_id:playerId,name:profile.name,rate:profile.rate,max_players:matchCount}),
+    signal:ctrl?ctrl.signal:undefined
+  }).then(function(res){
+    clearTimeout(to);
+    if(!res.ok) throw new Error("join "+res.status);
+    return res.json();
+  }).then(function(data){
+    if(gen!==matchGen) return;
+    var matchId=data.match_id||data.matchId||data.id;
+    if(!matchId) throw new Error("no match id");
+    online={match_id:matchId,seat:(data.seat!=null?num(data.seat):(data.your_seat!=null?num(data.your_seat):null)),
+            poll:null,fails:0,lastLevel:0,lastTurn:-1,elimOrder:[]};
+    pollOnline(gen);
+    online.poll=setInterval(function(){ pollOnline(gen); },1000);
+  }).catch(function(){
+    clearTimeout(to);
+    if(gen!==matchGen) return;
+    /* server unreachable: switch to CPU shortly */
+    clearInterval(matchTimer);
+    $("matchMsg").textContent="オンラインに繋がらないためCPU戦に切り替えます";
+    setTimeout(function(){ if(gen===matchGen) startCpuBattle(); },1100);
+  });
+}
+function updateMatchClock(){
+  var remain=Math.max(0,Math.ceil((matchDeadline-Date.now())/1000));
+  $("matchCount").textContent=remain;
+  $("matchRing").style.setProperty("--p",remain/15);
+}
+function leaveOnline(){
+  if(online){
+    if(online.poll) clearInterval(online.poll);
+    var mid=online.match_id; online=null;
+    fetch(SERVER+"/leave",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({match_id:mid,player_id:playerId})}).catch(function(){});
+  }
+}
+function pollOnline(gen){
+  if(!online) return;
+  fetch(SERVER+"/state?match_id="+encodeURIComponent(online.match_id)+
+        "&player_id="+encodeURIComponent(playerId))
+  .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(state){
+    if(gen!==matchGen || !online) return;
+    online.fails=0;
+    var players=state.players||[];
+    if($("scr-match").classList.contains("on")){
+      var slots=$("matchSlots").children;
+      for(var i=0;i<slots.length;i++){
+        if(players[i]){
+          slots[i].classList.add("filled");
+          slots[i].innerHTML=escapeHtml(players[i].name)+"<small>レート "+Math.round(num(players[i].rate))+"</small>";
+        }
+      }
+      if(players.length>=matchCount){
+        clearInterval(matchTimer);
+        startOnlineBattle(state);
+      }
+    }else if(battle && battle.online){
+      applyOnlineState(state);
+    }
+  }).catch(function(){
+    if(!online) return;
+    online.fails++;
+    if($("scr-match").classList.contains("on") && online.fails>=3){
+      clearInterval(matchTimer);
+      leaveOnline();
+      $("matchMsg").textContent="接続が切れたためCPU戦に切り替えます";
+      setTimeout(function(){ if(gen===matchGen) startCpuBattle(); },900);
+    }
+  });
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+/* ---------- battle ---------- */
+var battle=null;
+function newBattle(players,isOnline){
+  battle={players:players,level:0,capacity:randi(515,565),turn:0,online:!!isOnline,
+          busy:false,over:false,elimOrder:[],log:[]};
+  targetLevel=0; updateWater(0);
+  if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
+  showScreen("scr-battle");
+  addLog(players.length+"人対戦スタート。空のグラスから注いでいく");
+  renderBattle();
+}
+function startCpuBattle(){
+  var names=CPU_NAMES.slice().sort(function(){return Math.random()-.5;});
+  var players=[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}];
+  for(var i=1;i<matchCount;i++){
+    players.push({name:names[i-1]+"（CPU）",
+      rate:Math.max(100,profile.rate+randi(-150,150)),alive:true,me:false,seat:i,
+      skill:clamp(.5+(profile.rate-1000)/1600+rand(-.15,.15),.15,.95)});
+  }
+  newBattle(players,false);
+  showBanner(matchCount+"人対戦","溢れさせたら脱落");
+  maybeCpuTurn();
+}
+function startOnlineBattle(state){
+  var players=(state.players||[]).map(function(p,i){
+    return {name:String(p.name||"プレイヤー"),rate:Math.round(num(p.rate,1000)),alive:p.alive!==false,seat:p.seat!=null?num(p.seat):i,
+            me:(online.seat!=null && p.seat===online.seat)};
+  });
+  if(!players.some(function(p){return p.me;})){
+    /* seat unknown: assume the entry matching our name/rate, else seat 0 */
+    var idx=players.findIndex(function(p){return p.name===profile.name;});
+    players[idx>=0?idx:0].me=true;
+    online.seat=players[idx>=0?idx:0].seat;
+  }
+  newBattle(players,true);
+  battle.level=num(state.level); targetLevel=battle.level; updateWater(battle.level);
+  battle.turn=num(state.turn);
+  if(state.log) battle.log=state.log.slice(-5).reverse();
+  showBanner("マッチング成立","オンライン対戦");
+  renderBattle();
+}
+function applyOnlineState(state){
+  if(!battle || battle.over) return;
+  var players=state.players||[];
+  players.forEach(function(p){
+    var bp=battle.players.find(function(x){return x.seat===p.seat;});
+    if(bp){
+      if(bp.alive && p.alive===false && !battle.elimOrder.includes(bp)) battle.elimOrder.push(bp);
+      bp.alive=p.alive!==false; bp.name=String(p.name||bp.name); bp.rate=Math.round(num(p.rate,bp.rate));
+    }
+  });
+  battle.turn=state.turn!=null?num(state.turn):battle.turn;
+  if(state.log && state.log.length) battle.log=state.log.slice(-5).reverse();
+  var newLevel=state.level!=null?num(state.level):battle.level;
+  if(newLevel!==battle.level && !pourAnim.active){
+    var overflow=newLevel>500 && players.some(function(p){return p.alive===false;});
+    var from=battle.level; battle.level=newLevel;
+    battle.busy=true; renderBattle();
+    animatePour(from,Math.min(newLevel,565),overflow,function(){
+      battle.busy=false; targetLevel=battle.level; renderBattle(); checkOnlineEnd(state);
+    });
+  }else{
+    battle.level=newLevel; renderBattle(); checkOnlineEnd(state);
+  }
+}
+function checkOnlineEnd(state){
+  if(state.winner!=null && !battle.over){
+    var winner=battle.players.find(function(p){return p.seat===num(state.winner,-1);});
+    finishBattle(winner);
+  }
+}
+function alivePlayers(){ return battle.players.filter(function(p){return p.alive;}); }
+function currentPlayer(){
+  if(battle.online) return battle.players.find(function(p){return p.seat===battle.turn;})||battle.players[0];
+  return battle.players[battle.turn];
+}
+function addLog(msg){
+  battle.log.unshift(msg);
+  battle.log=battle.log.slice(0,5);
+}
+function renderBattle(){
+  if(!battle) return;
+  var cur=currentPlayer();
+  $("playerCards").innerHTML=battle.players.map(function(p){
+    var isTurn=cur===p && p.alive && !battle.over;
+    return '<div class="pcard'+(isTurn?" turn":"")+(p.alive?"":" dead")+'">'+
+      '<div class="nm">'+escapeHtml(p.name)+(p.me?"（あなた）":"")+'</div>'+
+      '<div class="rt">'+rankOf(num(p.rate)).name+" "+Math.round(num(p.rate))+'</div>'+
+      '<div class="st">'+(p.alive?(isTurn?"注ぐ番":"待機中"):"脱落")+'</div></div>';
+  }).join("");
+  var lvl=Math.round(battle.level);
+  $("levelMl").textContent=lvl;
+  /* 真輝指示: 危険度ゲージは出さない。近さは水面の盛り上がり・揺れ・音で伝える */
+  $("bulgeText").textContent=battle.level>525?"表面が震えてる…！":
+    battle.level>500?"盛り上がってる！":
+    battle.level>460?"縁が近い…":
+    battle.level>320?"だいぶ入ってきた":"水面はまだ低い";
+  $("turnMsg").textContent=battle.over?"対戦終了":
+    (cur.me?"あなたの番。ギリギリを狙え":cur.name+" の番…");
+  $("battleLog").innerHTML=battle.log.map(function(l){
+    return "<div>"+escapeHtml(l)+"</div>";
+  }).join("");
+  var myTurn=cur.me && cur.alive && !battle.busy && !battle.over;
+  $("holdBtn").disabled=!myTurn;
+  $("unitBtn").disabled=!myTurn;
+  $("unitBtn").textContent=unitOf(profile.level)+"mlだけ注ぐ";
+  if(!charging) setAmount(0);
+}
+function nextTurn(){
+  if(battle.online) return;
+  do{ battle.turn=(battle.turn+1)%battle.players.length; }
+  while(!battle.players[battle.turn].alive);
+}
+function doPour(player,amount){
+  battle.busy=true; renderBattle();
+  var from=battle.level, to=from+amount;
+  var overflow=!battle.online && to>battle.capacity;
+  animatePour(from,Math.min(to,575),overflow,function(){
+    battle.level=to;
+    addLog(player.name+" が "+amount+"ml 注いだ（合計 "+Math.round(to)+"ml）");
+    if(overflow){
+      player.alive=false;
+      battle.elimOrder.push(player);
+      addLog(player.name+" が溢れさせて脱落！");
+      tone(220,0,.5,"sawtooth",.07); tone(147,.15,.6,"sawtooth",.07);
+      var alive=alivePlayers();
+      if(alive.length<=1){
+        battle.busy=false; renderBattle();
+        finishBattle(alive[0]||player);
+        return;
+      }
+      battle.level=430; battle.capacity=randi(515,565);
+      targetLevel=430;
+      showBanner(player.name+" 脱落","グラスは430mlまで戻った");
+      setTimeout(function(){
+        battle.busy=false; nextTurn(); renderBattle(); maybeCpuTurn();
+      },900);
+      renderBattle();
+      return;
+    }
+    battle.busy=false;
+    nextTurn(); renderBattle(); maybeCpuTurn();
+  });
+}
+function cpuAmount(p){
+  var lvl=battle.level, amt;
+  if(lvl<280) amt=rand(75,135);
+  else if(lvl<400) amt=rand(45,90);
+  else if(lvl<465) amt=rand(22,55);
+  else if(lvl<500) amt=rand(9,34);
+  else amt=rand(2,16)*(1.25-p.skill*.6);
+  /* skilled CPUs sometimes push the opponent into the danger zone */
+  if(lvl>440 && lvl<500 && Math.random()<p.skill*.55){
+    amt=(500-lvl)+rand(2,14);
+  }
+  amt*=rand(.8,1.2);
+  return Math.max(1,Math.round(amt));
+}
+function maybeCpuTurn(){
+  if(!battle || battle.online || battle.over || battle.busy) return;
+  var cur=currentPlayer();
+  if(cur.me || !cur.alive) return;
+  battle.busy=true; renderBattle();
+  setTimeout(function(){
+    if(!battle || battle.over) return;
+    battle.busy=false;
+    doPour(cur,cpuAmount(cur));
+  },rand(800,1500));
+}
+function finishBattle(winner){
+  if(!battle || battle.over) return;
+  battle.over=true; battle.busy=false;
+  var standings=[winner];
+  for(var i=battle.elimOrder.length-1;i>=0;i--){
+    if(battle.elimOrder[i]!==winner) standings.push(battle.elimOrder[i]);
+  }
+  battle.players.forEach(function(p){ if(!standings.includes(p)) standings.push(p); });
+  var me=battle.players.find(function(p){return p.me;});
+  var placement=standings.indexOf(me)+1;
+  var n=battle.players.length;
+  var tables={2:[24,-18],3:[28,6,-20],4:[32,14,-4,-22],5:[36,18,4,-12,-24]};
+  var oppAvg=battle.players.filter(function(p){return !p.me;})
+    .reduce(function(s,p){return s+p.rate;},0)/Math.max(1,n-1);
+  var delta=(tables[n]||tables[2])[placement-1]+clamp(Math.round((oppAvg-profile.rate)/60),-6,6);
+  var oldRate=profile.rate, oldLevel=profile.level;
+  profile.rate=Math.max(100,profile.rate+delta);
+  profile.games++;
+  if(placement===1) profile.wins++;
+  var coins=[120,80,55,35,25][placement-1]||25;
+  var exp=[45,35,28,22,18][placement-1]||18;
+  profile.coins+=coins;
+  profile.exp+=exp;
+  while(profile.level<10 && profile.exp>=expNeed(profile.level)){
+    profile.exp-=expNeed(profile.level); profile.level++;
+  }
+  if(profile.level>=10) profile.exp=0;
+  save();
+  if(placement===1){
+    tone(660,0,.25,"sine",.12); tone(880,.14,.25,"sine",.12);
+    tone(1108,.28,.4,"sine",.12); tone(1318,.42,.55,"sine",.1);
+    vibrate([60,40,60,40,140]);
+    spawnSplash(40,RIM_Y,2.2,3.4);
+  }else{
+    tone(392,0,.3,"sine",.09); tone(330,.2,.45,"sine",.09);
+  }
+  leaveOnline();
+  $("resultTitle").textContent=placement===1?"優勝！":placement+"位";
+  var rankChange=rankOf(profile.rate).name!==rankOf(oldRate).name?
+    "　"+rankOf(oldRate).name+" → "+rankOf(profile.rate).name+"！":"";
+  $("resultDelta").innerHTML="レート "+oldRate+" → "+profile.rate+
+    ' <span style="color:'+(delta>=0?"#8ef0c8":"#ff9d8a")+'">('+(delta>=0?"+":"")+delta+")</span>"+rankChange+
+    (profile.level>oldLevel?'<br><span style="color:#8ef0c8">スキル Lv'+profile.level+
+      " にアップ！注ぎ単位 "+unitOf(profile.level)+"ml</span>":"");
+  $("standings").innerHTML=standings.map(function(p,i){
+    return '<div><span class="pos">'+(i+1)+'位</span><span class="who">'+escapeHtml(p.name)+
+      (p.me?"（あなた）":"")+'</span><span class="rr">'+rankOf(num(p.rate)).name+" "+Math.round(num(p.rate))+"</span></div>";
+  }).join("");
+  $("rewardCoins").textContent="+"+coins;
+  $("rewardExp").textContent="+"+exp;
+  $("rewardUnit").textContent=unitOf(profile.level)+"ml";
+  refreshHome();
+  setTimeout(function(){ showScreen("scr-result"); },placement===1?900:500);
+}
+
+/* ---------- charge input ---------- */
+var charging=false, chargeFloat=0, chargeAmount=0, chargeStart=0, chargeRaf=null, lastTickUnit=0;
+function setAmount(a){
+  chargeAmount=a;
+  $("amountNum").textContent=a;
+  var risk=$("riskText");
+  if(!battle){ risk.textContent=""; return; }
+  if(a<=0){
+    risk.textContent="長押しで量をためて、離して注ぐ（単位 "+unitOf(profile.level)+"ml）";
+    risk.className="risk"; return;
+  }
+  var total=battle.level+a;
+  if(total<=500){
+    risk.textContent="合計 "+Math.round(total)+"ml になる";
+    risk.className="risk";
+  }else if(total<=525){
+    risk.textContent="合計 "+Math.round(total)+"ml ・ 盛り上がり +"+Math.round(total-500)+"ml";
+    risk.className="risk warn";
+  }else{
+    risk.textContent="合計 "+Math.round(total)+"ml ・ かなり危険！";
+    risk.className="risk danger2";
+  }
+}
+function myTurnNow(){
+  return battle && !battle.over && !battle.busy && currentPlayer().me && currentPlayer().alive;
+}
+function chargeStep(now){
+  if(!charging) return;
+  var dt=Math.min((now-chargeStart)/1000,.05); chargeStart=now;
+  var rate=34+chargeFloat*.55;
+  chargeFloat=Math.min(260,chargeFloat+rate*dt);
+  var unit=unitOf(profile.level);
+  var a=Math.max(unit,Math.floor(chargeFloat/unit)*unit);
+  if(a!==chargeAmount){
+    setAmount(a);
+    if(a-lastTickUnit>=50){ lastTickUnit=a; vibrate(12); }
+    tone(500+a*2.2,0,.05,"sine",.03);
+  }
+  potTiltTarget=.1+clamp(a/260,0,1)*.3;
+  chargeRaf=requestAnimationFrame(chargeStep);
+}
+function startCharge(e){
+  if(e) e.preventDefault();
+  audio();
+  if(!myTurnNow() || charging) return;
+  charging=true; chargeFloat=unitOf(profile.level); lastTickUnit=0;
+  chargeStart=performance.now();
+  $("holdBtn").classList.add("charging");
+  $("holdBtn").textContent="離して注ぐ！";
+  setAmount(unitOf(profile.level));
+  chargeRaf=requestAnimationFrame(chargeStep);
+}
+function endCharge(){
+  if(!charging) return;
+  charging=false;
+  cancelAnimationFrame(chargeRaf);
+  $("holdBtn").classList.remove("charging");
+  $("holdBtn").textContent="長押しで注ぐ量をためる";
+  potTiltTarget=0;
+  var amount=chargeAmount;
+  setAmount(0);
+  if(amount>0 && myTurnNow()) humanPour(amount);
+}
+function humanPour(amount){
+  var me=currentPlayer();
+  if(battle.online){
+    battle.busy=true; renderBattle();
+    fetch(SERVER+"/pour",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({match_id:online.match_id,player_id:playerId,amount:amount})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json().catch(function(){return{};}); })
+    .then(function(state){
+      battle.busy=false;
+      if(state && state.players) applyOnlineState(state);
+      else renderBattle();
+    }).catch(function(){
+      battle.busy=false; renderBattle();
+      showBanner("送信できなかった","もう一度注いでみて");
+    });
+  }else{
+    doPour(me,amount);
+  }
+}
+
+/* ---------- gacha / skins UI ---------- */
+var skinTab="pot";
+function renderSkins(){
+  $("tabPot").classList.toggle("sel",skinTab==="pot");
+  $("tabGlass").classList.toggle("sel",skinTab==="glass");
+  $("skinGrid").innerHTML=SKINS.filter(function(s){return s.type===skinTab;}).map(function(s){
+    var owned=profile.owned.includes(s.id);
+    var equipped=(skinTab==="pot"?profile.equipPot:profile.equipGlass)===s.id;
+    return '<button class="skincard'+(equipped?" equipped":"")+(owned?"":" locked")+'" data-skin="'+s.id+'">'+
+      '<div class="swatch" style="background:radial-gradient(circle at 32% 28%,#fff9,#0000 45%),'+s.css+'"></div>'+
+      '<span class="rar '+s.rar+'">'+s.rar+'</span> <b style="display:inline">'+s.name+'</b>'+
+      '<small>'+s.desc+'</small>'+
+      (equipped?'<span class="eqtag">装備中</span>':owned?'<span class="eqtag">タップで装備</span>':
+        '<small>未所持（ガチャで入手）</small>')+'</button>';
+  }).join("");
+  document.querySelectorAll("[data-skin]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var s=skinById(btn.dataset.skin);
+      if(!profile.owned.includes(s.id)){ tone(220,0,.15,"square",.05); return; }
+      if(s.type==="pot") profile.equipPot=s.id; else profile.equipGlass=s.id;
+      save(); applySkins(); renderSkins(); refreshHome();
+      tone(880,0,.15,"sine",.08); vibrate(20);
+    });
+  });
+}
+function pullGacha(){
+  audio();
+  if(profile.coins<100){
+    $("gachaResult").innerHTML='<div class="big">コイン不足</div><div class="sub">対戦でコインを稼ごう</div>';
+    tone(220,0,.2,"square",.06); return;
+  }
+  profile.coins-=100;
+  var roll=Math.random()*100;
+  var rar=roll<5?"SSR":roll<17?"SR":roll<45?"R":"N";
+  var type=Math.random()<.5?"pot":"glass";
+  var pool=SKINS.filter(function(s){return s.rar===rar && s.type===type;});
+  if(!pool.length) pool=SKINS.filter(function(s){return s.rar===rar;});
+  var got=pick(pool);
+  var dup=profile.owned.includes(got.id);
+  var refund={N:30,R:50,SR:80,SSR:150}[rar];
+  if(dup) profile.coins+=refund; else profile.owned.push(got.id);
+  save(); refreshHome();
+  if(rar==="SSR"){ tone(880,0,.3,"sine",.12); tone(1174,.15,.3,"sine",.12); tone(1568,.3,.5,"sine",.12); vibrate([50,40,120]); }
+  else if(rar==="SR"){ tone(784,0,.25,"sine",.1); tone(1046,.14,.35,"sine",.1); }
+  else tone(660,0,.2,"sine",.08);
+  $("gachaResult").innerHTML=
+    '<div class="pop"><div class="swatch" style="background:radial-gradient(circle at 32% 28%,#fff9,#0000 45%),'+got.css+'"></div>'+
+    '<div class="rar '+got.rar+'" style="font-size:15px">'+got.rar+'</div>'+
+    '<div class="big">'+got.name+'</div>'+
+    '<div class="sub">'+(got.type==="pot"?"注ぐ容器":"グラス")+" ・ "+got.desc+
+    (dup?"<br>重複のため "+refund+"コイン還元":"<br>スキン一覧から装備できる")+"</div></div>";
+  renderSkins();
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll("#countSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    matchCount=+b.dataset.n; audio(); tone(720,0,.1,"sine",.06); refreshHome();
+  });
+});
+$("nameInput").addEventListener("change",function(){
+  profile.name=$("nameInput").value.trim().slice(0,12)||"プレイヤー";
+  save(); refreshHome();
+});
+$("startBtn").addEventListener("click",startMatching);
+$("rematchBtn").addEventListener("click",startMatching);
+$("homeBtn").addEventListener("click",function(){
+  battle=null; targetLevel=0; updateWater(0);
+  if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
+  refreshHome(); showScreen("scr-home");
+});
+$("cancelMatchBtn").addEventListener("click",function(){
+  matchGen++; clearInterval(matchTimer); leaveOnline();
+  refreshHome(); showScreen("scr-home");
+});
+$("cpuNowBtn").addEventListener("click",function(){
+  matchGen++; clearInterval(matchTimer); leaveOnline();
+  startCpuBattle();
+});
+$("quitBtn").addEventListener("click",function(){
+  matchGen++; leaveOnline(); battle=null; pouring=false; potTiltTarget=0; pourSound(false);
+  targetLevel=0; updateWater(0); if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
+  refreshHome(); showScreen("scr-home");
+});
+var holdBtn=$("holdBtn");
+holdBtn.addEventListener("pointerdown",startCharge);
+holdBtn.addEventListener("pointerup",endCharge);
+holdBtn.addEventListener("pointercancel",endCharge);
+holdBtn.addEventListener("pointerleave",function(){ if(charging) endCharge(); });
+holdBtn.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+$("unitBtn").addEventListener("click",function(){
+  audio();
+  if(myTurnNow()) humanPour(unitOf(profile.level));
+});
+addEventListener("keydown",function(e){
+  if(e.code==="Space" && $("scr-battle").classList.contains("on") && !e.repeat){
+    e.preventDefault(); startCharge(null);
+  }
+});
+addEventListener("keyup",function(e){
+  if(e.code==="Space" && charging){ e.preventDefault(); endCharge(); }
+});
+$("gachaBtn").addEventListener("click",function(){
+  audio(); $("gachaCoins").textContent=profile.coins; $("ov-gacha").classList.add("on");
+});
+$("skinBtn").addEventListener("click",function(){
+  audio(); renderSkins(); $("ov-skins").classList.add("on");
+});
+$("howBtn").addEventListener("click",function(){ audio(); $("ov-how").classList.add("on"); });
+$("pullBtn").addEventListener("click",pullGacha);
+$("tabPot").addEventListener("click",function(){ skinTab="pot"; renderSkins(); });
+$("tabGlass").addEventListener("click",function(){ skinTab="glass"; renderSkins(); });
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click",function(){ $(b.dataset.close).classList.remove("on"); });
+});
+document.querySelectorAll(".overlay").forEach(function(ov){
+  ov.addEventListener("click",function(e){ if(e.target===ov) ov.classList.remove("on"); });
+});
+
+try{ if(window.THREE) initScene(); }catch(e){ waterMesh=null; }
+refreshHome();
+renderSkins();
+</script>
+</body>
+</html>
