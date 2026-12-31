@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark" id="colorSchemeMeta">
-<script>try{if(localStorage.getItem("maki36_hyomen_multi_theme")==="light")document.documentElement.classList.add("theme-light")}catch(e){}</script>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -412,131 +411,23 @@
   .log{margin-top:6px;font-size:11.5px;line-height:1.4;max-height:16px;color:#9db4c4}
   .log div{display:none}
   .log div:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #scr-battle .players{padding-right:112px}
 
-  /* ---------- ホワイトモード（html.theme-light） ---------- */
-  html.theme-light{color-scheme:light}
-  html.theme-light body{color:#122b3a;
-    background:
-      radial-gradient(62% 38% at 50% 52%,rgba(70,115,140,.46) 0%,rgba(100,140,155,.22) 46%,transparent 72%),
-      radial-gradient(58% 30% at 50% 62%,rgba(232,170,100,.30) 0%,rgba(220,150,110,.14) 45%,transparent 70%),
-      radial-gradient(55% 30% at 8% 4%,rgba(214,120,130,.26) 0%,transparent 62%),
-      radial-gradient(55% 30% at 92% 4%,rgba(110,160,210,.30) 0%,transparent 62%),
-      linear-gradient(180deg,#d9c7a6 0%,#cdbb96 28%,#b7c6c2 55%,#9db8c2 80%,#87a7b6 100%)}
-  html.theme-light{--ink:#122b3a;--sub:#33586c;--faint:#527488;
-    --accent:#0d6ea8;--accent-deep:#084a73;--gold:#8a5f06;
-    --panel:rgba(250,243,230,.94);--panel2:rgba(252,247,238,.97);
-    --line:rgba(50,90,115,.30);--line2:rgba(50,90,115,.48)}
-  html.theme-light .vignette{background:
-      radial-gradient(95% 72% at 50% 44%,transparent 48%,rgba(70,70,60,.34) 100%),
-      linear-gradient(180deg,rgba(120,100,70,.14),transparent 22%,transparent 76%,rgba(90,80,60,.26))}
-  html.theme-light .panel{background:linear-gradient(165deg,rgba(252,246,234,.96),rgba(246,236,218,.94) 55%,rgba(230,238,240,.95));
-    border-color:rgba(70,110,135,.55);
-    box-shadow:0 16px 40px rgba(70,60,40,.34),inset 0 1px 0 rgba(255,255,255,.85)}
-  html.theme-light #nameInput{background:rgba(255,252,246,.85);color:#122b3a;border-color:rgba(50,90,115,.45)}
-  html.theme-light .rate{color:#0d5f8c}
-  html.theme-light .expbar{background:rgba(60,110,140,.16);box-shadow:inset 0 1px 3px rgba(60,90,110,.25)}
-  html.theme-light .seg button{background:rgba(250,244,232,.88);color:#23485e;border-color:rgba(50,90,115,.45);
-    box-shadow:0 4px 12px rgba(70,60,40,.20),inset 0 1px 0 rgba(255,255,255,.9)}
-  html.theme-light .seg button.sel{background:linear-gradient(180deg,#35a8dd,#1d7fb8);color:#fff}
-  html.theme-light .band b{color:#0d5f8c}
-  html.theme-light .menubtns button,html.theme-light .ghostbtn,
-  html.theme-light .subbtns button{background:rgba(250,244,232,.90);color:#1a3d52;border-color:rgba(50,90,115,.48);
-    box-shadow:0 4px 12px rgba(70,60,40,.20),inset 0 1px 0 rgba(255,255,255,.9)}
-  html.theme-light .equip b{color:#0d5f8c}
-  html.theme-light .overlay{background:rgba(50,55,50,.48)}
-  html.theme-light .sheet{box-shadow:0 -18px 50px rgba(120,90,50,.28),inset 0 1px 0 rgba(255,255,255,.95)}
-  html.theme-light .closebtn{background:rgba(60,110,140,.10)}
-  html.theme-light .tabs{background:rgba(60,110,140,.08)}
-  html.theme-light .tabs button.sel{background:rgba(53,168,221,.20);color:#0d5f8c;
-    box-shadow:inset 0 0 0 1px rgba(53,168,221,.6)}
-  html.theme-light .skinpreview{background:
-      radial-gradient(75% 65% at 50% 42%,rgba(110,170,200,.42),transparent 70%),
-      radial-gradient(55% 40% at 50% 92%,rgba(220,180,110,.35),transparent 70%),
-      linear-gradient(170deg,#dcc9a8,#c3d2d4 62%,#a9c0ca);
-    border-color:rgba(70,110,135,.6);box-shadow:inset 0 0 55px rgba(90,80,55,.35)}
-  html.theme-light .skinpreview .pvinfo{text-shadow:0 1px 8px rgba(255,252,246,.95)}
-  html.theme-light .skinpreview .pvdesc{color:#33586c}
-  html.theme-light .skinpreview .pvtag{color:#0d5f8c;text-shadow:0 0 10px rgba(255,255,255,.9)}
-  html.theme-light .skincard{background:linear-gradient(165deg,rgba(250,243,230,.95),rgba(238,228,208,.92));border-color:rgba(50,90,115,.42);
-    box-shadow:0 6px 16px rgba(70,60,40,.22),inset 0 1px 0 rgba(255,255,255,.9)}
-  html.theme-light .skincard .icon{background:radial-gradient(70% 80% at 50% 45%,rgba(110,170,200,.45),rgba(140,170,180,.18) 75%)}
-  html.theme-light .skincard .icon img{filter:drop-shadow(0 8px 12px rgba(120,90,50,.35))}
-  html.theme-light .rar.N{color:#6d8798}html.theme-light .rar.R{color:#1288c4}
-  html.theme-light .rar.SR{color:#7d3fd1}
-  html.theme-light .how p{color:#33586c}html.theme-light .how b{color:#0d3a52}
-  html.theme-light .ring i{background:#fffaf0;box-shadow:inset 0 2px 14px rgba(190,150,110,.35)}
-  html.theme-light .slot{background:rgba(250,244,232,.85);border-color:rgba(50,90,115,.5)}
-  html.theme-light .slot.filled{border-color:rgba(53,168,221,.8);color:#0d3a52;background:rgba(160,220,250,.35)}
-  html.theme-light .danger{color:#c23a2a}
-  html.theme-light .pcard{background:rgba(250,243,230,.94);border-color:rgba(50,90,115,.5);box-shadow:0 6px 18px rgba(70,60,40,.26)}
-  html.theme-light .pcard.turn{border-color:rgba(53,168,221,.9)}
-  html.theme-light .pcard .st{color:#12805a}
-  html.theme-light .pcard.dead .st{color:#c23a2a}
-  html.theme-light .meterbox{background:rgba(250,243,230,.94);border-color:rgba(50,90,115,.5);box-shadow:0 6px 18px rgba(70,60,40,.26)}
-  html.theme-light .turnmsg{text-shadow:0 1px 10px rgba(255,252,246,.95)}
-  html.theme-light .camrow button{background:rgba(250,243,230,.92);color:#23485e;border-color:rgba(50,90,115,.5)}
-  html.theme-light .camrow button.sel{background:rgba(30,130,190,.42);color:#07304a}
-  html.theme-light .battlebox{background:linear-gradient(165deg,rgba(250,243,230,.95),rgba(244,234,216,.94) 55%,rgba(228,236,238,.95));border-color:rgba(70,110,135,.55);box-shadow:0 14px 36px rgba(70,60,40,.32)}
-  html.theme-light .amount .risk{color:#12805a}
-  html.theme-light .amount .risk.warn{color:#a9760a}
-  html.theme-light .amount .risk.danger2{color:#c23a2a}
-  html.theme-light .log{color:#4d6b7c}
-  html.theme-light .log div:first-child{color:#17303f}
-  html.theme-light .banner{text-shadow:0 3px 24px rgba(255,248,236,.95),0 1px 4px rgba(255,255,255,.9)}
-  html.theme-light .banner small{color:#33586c}
-  html.theme-light .resultbox::before{background:radial-gradient(75% 55% at 50% 0%,rgba(160,220,250,.45),transparent 70%)}
-  html.theme-light .standings div,html.theme-light .rewards div{background:rgba(250,244,232,.88);border-color:rgba(50,90,115,.35)}
-  html.theme-light .titlelogo .sub-logo{color:#1288c4;text-shadow:0 0 14px rgba(255,255,255,.9)}
-  html.theme-light .titlelogo h1{background:linear-gradient(180deg,#2b7fd4 5%,#1288c4 38%,#0d5f8c 72%,#35a8dd 100%);
-    -webkit-background-clip:text;background-clip:text;
-    filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 8px 20px rgba(53,168,221,.35))}
-  html.theme-light .titlelogo h1 .gold{background:linear-gradient(180deg,#d9a52e,#a9760a 60%,#7d5603);
-    -webkit-background-clip:text;background-clip:text}
-  html.theme-light .titlelogo .tag{color:#7d5603;
-    background:linear-gradient(90deg,rgba(240,199,94,.5),rgba(160,220,250,.5));
-    border-color:rgba(169,118,10,.5);box-shadow:0 6px 20px rgba(190,150,110,.3)}
-  html.theme-light .tapstart{color:#0d5f8c;text-shadow:0 0 18px rgba(255,255,255,.95)}
-  html.theme-light .rankbox .label{color:#a9760a}
-  html.theme-light .rankrow:nth-child(odd){background:rgba(60,110,140,.07)}
-  html.theme-light .rankrow .rr{color:#0d5f8c}
-  html.theme-light .rankrow.me{background:rgba(110,190,235,.45)}
-  html.theme-light .gachastage{background:
-      radial-gradient(75% 60% at 50% 42%,rgba(170,140,220,.42),transparent 70%),
-      radial-gradient(60% 45% at 50% 88%,rgba(220,180,110,.38),transparent 70%),
-      linear-gradient(170deg,#dcc9a8,#c8d2d2 60%,#aec4cc);
-    border-color:rgba(130,100,180,.65);box-shadow:inset 0 0 60px rgba(90,80,55,.35)}
-  html.theme-light .gachastage .gachainfo{text-shadow:0 1px 10px rgba(255,252,246,.95)}
-  html.theme-light .gachamsg{color:#0d5f8c;text-shadow:0 0 12px rgba(255,255,255,.9)}
-  html.theme-light .skipbtn{background:rgba(250,243,230,.94);border-color:rgba(50,90,115,.55);color:#1a3d52}
-  /* テーマ切り替えボタン */
-  .themebtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:30;
-    padding:9px 15px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:.06em;
-    color:#eef4f8;background:rgba(13,20,36,.62);border:1px solid rgba(190,220,240,.4);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);min-height:40px}
-  html.theme-light .themebtn{color:#1a3d52;background:rgba(250,243,230,.94);
-    border-color:rgba(50,90,115,.55);box-shadow:0 8px 22px rgba(70,60,40,.34),inset 0 1px 0 rgba(255,255,255,.9)}
   /* 音量設定ボタン・スライダー */
   .soundbtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:9;
     padding:9px 15px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:.06em;
     color:#eef4f8;background:rgba(13,20,36,.62);border:1px solid rgba(190,220,240,.4);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);min-height:40px}
-  html.theme-light .soundbtn{color:#1a3d52;background:rgba(250,243,230,.94);
-    border-color:rgba(50,90,115,.55);box-shadow:0 8px 22px rgba(70,60,40,.34),inset 0 1px 0 rgba(255,255,255,.9)}
   #scr-battle .players{padding-left:96px}
   .volrow{padding:14px 2px 16px;border-bottom:1px solid var(--line)}
   .volrow:last-of-type{border-bottom:none}
   .volhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
   .volhead b{font-size:16px;letter-spacing:.08em}
   .volhead output{font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent);min-width:48px;text-align:right}
-  html.theme-light .volhead output{color:#0d7fb8}
   .volrow input[type=range]{width:100%;height:36px;accent-color:#35a8dd;cursor:pointer}
   .volscale{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-weight:800;margin-top:-2px}
   .bgmtoggle{width:100%;margin-top:14px;padding:14px;border-radius:14px;font-weight:900;letter-spacing:.08em;
     background:rgba(87,200,242,.14);border:1px solid rgba(127,208,245,.55);min-height:52px}
-  html.theme-light .bgmtoggle{background:rgba(53,168,221,.14);border-color:rgba(18,136,196,.45);color:#0d5f8c}
   .soundnote{font-size:12px;color:var(--sub);line-height:1.7;font-weight:600;margin:12px 2px 0}
 </style>
 </head>
@@ -544,7 +435,6 @@
 <div id="scene"></div>
 <div class="vignette"></div>
 <div class="banner" id="banner"></div>
-<button class="themebtn" id="themeBtn" aria-label="ダークモードとホワイトモードの切り替え">☀️ ホワイト</button>
 <button class="soundbtn" id="soundBtn" aria-label="BGMと効果音の音量設定を開く">🔊 音量</button>
 
 <main>
@@ -761,77 +651,11 @@ try{
   if(saved) for(var k in saved) profile[k] = saved[k];
 }catch(e){}
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); }catch(e){} }
-/* ---------- テーマ（ダーク⇄ホワイト） ---------- */
-var THEME_KEY="maki36_hyomen_multi_theme";
-var themeMode="dark";
-try{ if(localStorage.getItem(THEME_KEY)==="light") themeMode="light"; }catch(e){}
+/* ---------- テーマ（ダークのみ） ---------- */
 function applyTheme(){
-  var light=themeMode==="light";
-  document.documentElement.classList.toggle("theme-light",light);
-  var meta=$("colorSchemeMeta"); if(meta) meta.setAttribute("content",light?"light":"dark");
-  var btn=$("themeBtn"); if(btn) btn.textContent=light?"🌙 ダーク":"☀️ ホワイト";
-  if(typeof scene!=="undefined" && scene){
-    if(scene.fog) scene.fog.color.setHex(light?0xcbb894:0x141a30);
-    if(renderer) renderer.toneMappingExposure=light?.86:1.15;
-    if(themeLights.hemi){ themeLights.hemi.intensity=light?.52:.42;
-      themeLights.hemi.color.setHex(light?0xdcecf2:0x9fc4dc);
-      themeLights.hemi.groundColor.setHex(light?0x8a7a5e:0x141e28); }
-    if(themeLights.key) themeLights.key.intensity=light?1.65:2.1;
-    if(themeLights.rim) themeLights.rim.intensity=light?16:34;
-    if(themeLights.fill) themeLights.fill.intensity=light?6.5:9;
-    if(themeLights.top) themeLights.top.intensity=light?8:12;
-    if(themeLights.sunrise) themeLights.sunrise.intensity=light?9:26;
-    if(themeLights.tableMat){ themeLights.tableMat.color.setHex(light?0xa8946f:0x2a2c4a);
-      themeLights.tableMat.roughness=light?.62:.34;
-      themeLights.tableMat.metalness=light?.04:.28; }
-    if(themeLights.blobMat) themeLights.blobMat.opacity=light?.40:.42;
-    if(themeLights.hillMat) themeLights.hillMat.color.setHex(light?0x7490a4:0x1d2745);
-    if(themeLights.wavesMat) themeLights.wavesMat.opacity=light?.42:.34;
-    if(snowMesh) snowMesh.material.color.setHex(light?0x6fa8c4:0xffffff);
-    if(themeLights.sunMat){ themeLights.sunMat.color.setHex(light?0xdd9450:0xffdfae); themeLights.sunMat.opacity=light?.66:.96; }
-    if(themeLights.sunGlowMat) themeLights.sunGlowMat.opacity=light?.28:1;
-    /* ライトでは水・グラスを濃くして背景に溶けさせない */
-    if(typeof waterMat!=="undefined" && waterMat){
-      waterMat.color.setHex(light?0x0b4f7c:0xcfeaf5);
-      if(waterMat.attenuationColor) waterMat.attenuationColor.setHex(light?0x1d6f9e:0x5fb2d4);
-      waterMat.attenuationDistance=light?.32:.75;
-      if(SOFT_GL) waterMat.opacity=light?.78:.22;
-    }
-    if(typeof surfaceMat!=="undefined" && surfaceMat){
-      surfaceMat.color.setHex(light?0x1c6ea6:0xd8f2fc);
-      if(surfaceMat.attenuationColor) surfaceMat.attenuationColor.setHex(light?0x2e84b5:0x6fb9d4);
-      surfaceMat.attenuationDistance=light?.28:.6;
-      if(SOFT_GL) surfaceMat.opacity=light?.92:.5;
-    }
-    if(typeof domeMesh!=="undefined" && domeMesh){
-      domeMesh.material.color.setHex(light?0x1c6ea6:0xc4e7f4);
-      if(domeMesh.material.attenuationColor) domeMesh.material.attenuationColor.setHex(light?0x2e84b5:0x6fb9d4);
-      domeMesh.material.attenuationDistance=light?.26:.55;
-      if(SOFT_GL) domeMesh.material.opacity=light?.88:.68;
-    }
-    if(typeof glassMat!=="undefined" && glassMat && glassMat.transparent){
-      if(SOFT_GL) glassMat.opacity=light?.22:.10;
-      else glassMat.opacity=light?.22:.16;
-    }
-    if(typeof streamMesh!=="undefined" && streamMesh) streamMesh.material.color.setHex(light?0x2e9fd8:0x9fdcff);
-    if(typeof waterMat!=="undefined" && waterMat){ waterMat.envMapIntensity=light?0:1.0; waterMat.clearcoat=light?0:.8; waterMat.roughness=light?.5:.03; }
-    if(typeof surfaceMat!=="undefined" && surfaceMat){ surfaceMat.envMapIntensity=light?.15:1.9; surfaceMat.clearcoat=light?.25:1; surfaceMat.roughness=light?.3:.02; }
-    if(typeof domeMesh!=="undefined" && domeMesh){ domeMesh.material.envMapIntensity=light?.15:1.7; domeMesh.material.clearcoat=light?.25:1; }
-    if(typeof glassMat!=="undefined" && glassMat){ glassMat.envMapIntensity=light?.45:1.85; glassMat.clearcoat=light?.35:1; }
-    /* ライトでは透過を下げて水・グラスの色自体を見せる（明るい背景を透かすと白飛びするため） */
-    if(!SOFT_GL){
-      if(typeof waterMat!=="undefined" && waterMat){ waterMat.transmission=light?0:.96; waterMat.transparent=true; waterMat.opacity=light?.88:1; waterMat.needsUpdate=true; }
-      if(typeof surfaceMat!=="undefined" && surfaceMat){ surfaceMat.transmission=light?0:.94; surfaceMat.transparent=true; surfaceMat.opacity=light?.92:1; surfaceMat.needsUpdate=true; }
-      if(typeof domeMesh!=="undefined" && domeMesh){ domeMesh.material.transmission=light?0:.96; domeMesh.material.transparent=true; domeMesh.material.opacity=light?.92:1; domeMesh.material.needsUpdate=true; }
-      if(typeof glassMat!=="undefined" && glassMat && glassMat.transmission>0){ glassMat.transmission=light?0:1; glassMat.needsUpdate=true; }
-    }
-  }
-}
-function toggleTheme(){
-  themeMode=themeMode==="light"?"dark":"light";
-  try{ localStorage.setItem(THEME_KEY,themeMode); }catch(e){}
-  applyTheme();
-  if(typeof applySkins==="function" && typeof glassGroup!=="undefined" && glassGroup){ applySkins(); applyTheme(); }
+  document.documentElement.classList.remove("theme-light");
+  var meta=$("colorSchemeMeta"); if(meta) meta.setAttribute("content","dark");
+  try{ localStorage.removeItem("maki36_hyomen_multi_theme"); }catch(e){}
 }
 
 var RANKS = [
@@ -878,6 +702,7 @@ function skinById(id){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) retu
 
 /* ---------- audio ---------- */
 var AC = null, pourNode = null, sfxGain = null, bgmGain = null;
+var bgmDucked=false, bgmDuckToken=0;
 var SOUND_KEY="maki36_hyomen_multi_sound";
 var soundSettings={bgmOn:true,bgmVol:35,sfxVol:80};
 try{
@@ -892,7 +717,7 @@ function saveSoundSettings(){ try{ localStorage.setItem(SOUND_KEY,JSON.stringify
 function bgmGainValue(){
   if(!soundSettings.bgmOn || soundSettings.bgmVol<=0) return 0;
   /* 元音源が大きめなので、最大でも注ぎ音を邪魔しない控えめな上限にする */
-  return Math.pow(soundSettings.bgmVol/100,1.5)*.34;
+  return Math.pow(soundSettings.bgmVol/100,1.5)*.34*(bgmDucked?.16:1);
 }
 function applySoundVolumes(fadeSec){
   if(!AC) return;
@@ -905,6 +730,10 @@ function applySoundVolumes(fadeSec){
     try{ bgmGain.gain.cancelScheduledValues(t);
       bgmGain.gain.setTargetAtTime(bgmGainValue(),t,Math.max(.01,fade/3)); }catch(e){}
   }
+}
+function setBgmDucked(on){
+  bgmDucked=!!on;
+  applySoundVolumes(on?.22:.9);
 }
 function audio(){
   if(!AC){
@@ -1175,10 +1004,10 @@ function playBtnSound(force){
     src.start();
   });
 }
-/* 全ボタン: 押した瞬間に1回（長押しボタンも押し始めだけ）。動的生成ボタンも対象 */
+/* ボタン音（ぽん）はマッチング開始ボタンだけ。他の全ボタンでは鳴らさない */
 document.addEventListener("pointerdown",function(e){
   var b=e.target && e.target.closest ? e.target.closest("button") : null;
-  if(b && !b.disabled) playBtnSound(false);
+  if(b && b.id==="startBtn" && !b.disabled) playBtnSound(false);
 },true);
 /* 注ぎ音: 真輝が送った実音源（飲み物を注ぐ音 7.5秒）をbase64埋め込み */
 var POUR_MP3_B64 =
@@ -6753,9 +6582,8 @@ function buildGlass(shape,group,mat,accent,mainScene){
     var g=latheMesh(GLASS_PTS[shape]||GLASS_PTS.tumbler,GM,seg);
     g.castShadow=false; g.renderOrder=4; G.add(g);
     var rimR=(GLASS_PTS[shape]||GLASS_PTS.tumbler).reduce(function(m,p){return p[1]>=2.99?Math.max(m,p[0]):m;},0);
-    var _lt=(typeof themeMode!=="undefined"&&themeMode==="light");
-    var rimRing=part(new THREE.TorusGeometry(rimR-.06,_lt?.04:.028,14,96),
-      new THREE.MeshPhysicalMaterial({color:_lt?0x4d8dab:0xffffff,transparent:true,opacity:_lt?.95:.8,roughness:.03,
+    var rimRing=part(new THREE.TorusGeometry(rimR-.06,.028,14,96),
+      new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.8,roughness:.03,
         clearcoat:1,envMapIntensity:2.4,depthWrite:false}),0,3.0,0);
     rimRing.rotation.x=Math.PI/2; rimRing.renderOrder=5; G.add(rimRing);
   }
@@ -6795,9 +6623,8 @@ function buildGlass(shape,group,mat,accent,mainScene){
     G.add(pearl);
   }
   if(shape==="tumbler"||shape==="mug"){
-    var _lt2=(typeof themeMode!=="undefined"&&themeMode==="light");
     var base=part(new THREE.CylinderGeometry(.96,.9,.24,72),
-      new THREE.MeshPhysicalMaterial({color:_lt2?0x6faec6:0xcfe8f2,transparent:true,opacity:_lt2?.72:.42,roughness:.06,
+      new THREE.MeshPhysicalMaterial({color:0xcfe8f2,transparent:true,opacity:.42,roughness:.06,
         clearcoat:1,envMapIntensity:1.8,depthWrite:false}),0,.13,0);
     base.renderOrder=3; G.add(base);
   }
@@ -7216,13 +7043,11 @@ function glassMaterial(skin,silhouette){
     mat.bumpMap=sharedNoiseTex; mat.bumpScale=skin.shape==="masu"?.02:.008;
     if(skin.shape==="shell"){ mat.iridescence=.75; mat.iridescenceIOR=1.3; }
   }else if(SOFT_GL){
-    mat.transmission=0; mat.opacity=(typeof themeMode!=="undefined"&&themeMode==="light")?Math.max(skin.op,.38):skin.op;
-    if(typeof themeMode!=="undefined"&&themeMode==="light"&&(skin.id==="glass-clear"||skin.id==="glass-beaker")) mat.color.setHex(0x7fbcd8);
+    mat.transmission=0; mat.opacity=skin.op;
   }else{
-    var _light=(typeof themeMode!=="undefined"&&themeMode==="light");
-    mat.transmission=1; mat.thickness=.07; mat.ior=1.5; mat.opacity=_light?.30:.16;
-    mat.attenuationColor=new THREE.Color(_light&&(skin.id==="glass-clear"||skin.id==="glass-beaker")?0x7fc4de:skin.color);
-    mat.attenuationDistance=(skin.id==="glass-clear"||skin.id==="glass-beaker")?(_light?.9:2.6):(_light?.22:.34);
+    mat.transmission=1; mat.thickness=.07; mat.ior=1.5; mat.opacity=.16;
+    mat.attenuationColor=new THREE.Color(skin.color);
+    mat.attenuationDistance=(skin.id==="glass-clear"||skin.id==="glass-beaker")?2.6:.34;
   }
   mat.flatShading=(skin.shape==="goblet"||skin.shape==="shell");
   return mat;
@@ -8255,7 +8080,6 @@ function chargeStep(now){
   var a=chargeFloat>=50?50:Math.max(unit,Math.floor(chargeFloat/unit)*unit);
   if(a!==chargeAmount){
     setAmount(a);
-    tone(500+a*2.2,0,.05,"sine",.03);
   }
   if(chargeFloat>=50){
     /* 50ml到達: 水流・水滴・音をその場で止め、容器を戻す。押し続けても再開しない */
@@ -8427,6 +8251,7 @@ function pullGacha(){
   if(dup) profile.coins+=refund; else profile.owned.push(got.id);
   save(); refreshHome();
   gachaBusy=true;
+  bgmDuckToken++; setBgmDucked(true); /* ガチャ演出中はBGMを小さくして専用音を聞こえやすく */
   $("pullBtn").textContent="スキップ";
   var gr=$("gachaResult");
   gr.className="gachastage charging rar-"+rar;
@@ -8458,6 +8283,8 @@ function pullGacha(){
     gachaBusy=false; gachaSkip=null;
     $("pullBtn").textContent="1回引く（100コイン）";
     gachaRevealSound(rar);
+    var duckToken=++bgmDuckToken;
+    setTimeout(function(){ if(duckToken===bgmDuckToken) setBgmDucked(false); },rar==="SSR"?1900:rar==="SR"?1500:1100);
     if(rar==="SSR") vibrate([50,40,140]); else if(rar==="SR") vibrate(70);
     gr.className="gachastage burst rar-"+rar;
     var particles="";
@@ -8536,7 +8363,6 @@ $("nameInput").addEventListener("change",function(){
   profile.name=$("nameInput").value.trim().slice(0,12)||"プレイヤー";
   save(); refreshHome();
 });
-$("themeBtn").addEventListener("click",function(e){ e.stopPropagation(); audio(); toggleTheme(); vibrate(15); });
 updateSoundUI();
 $("soundBtn").addEventListener("click",function(e){
   e.stopPropagation(); audio(); updateSoundUI(); $("ov-sound").classList.add("on"); vibrate(10);
@@ -8687,7 +8513,6 @@ try{
   if(scr==="match"){ showScreen("scr-match"); }
   if(scr==="home"){ goHome(); }
   if(scr==="title"){ showScreen("scr-title"); }
-  if(qp.get("theme")==="light"||qp.get("theme")==="dark"){ themeMode=qp.get("theme"); applyTheme(); }
   if(scr==="pour"){ showScreen("scr-battle"); pouring=true; potTiltTarget=.3; potTilt=.3;
     var pourBase=targetLevel||320;
     battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:pourBase,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
