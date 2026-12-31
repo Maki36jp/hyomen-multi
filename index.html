@@ -365,6 +365,41 @@
   .rankbadge span{display:none}
   .resultbox .emblem{width:110px;height:110px}
   .resultbox .emblem svg{width:110px;height:110px}
+
+  /* battle HUD v5: 本体（グラス＋容器）を隠さない薄いHUD。
+     上部は1行チップ＋1行バー、視点は左端に小さく、下部は薄い半透明ドック */
+  #scr-battle{position:relative}
+  #scr-battle .spacer{min-height:0}
+  .players{gap:6px}
+  .pcard{flex:1 1 30%;min-width:0;padding:6px 10px;border-radius:99px;
+    display:flex;align-items:baseline;gap:6px;background:rgba(9,17,25,.55)}
+  .pcard .nm{font-size:12.5px;flex:0 1 auto;min-width:0}
+  .pcard .rt{font-size:10.5px;white-space:nowrap}
+  .pcard .st{font-size:10.5px;margin-left:auto;white-space:nowrap}
+  /* チップは名前＋状態だけ（レートはホーム/結果で表示） */
+  .pcard .rt{display:none}
+  .meterbox{padding:7px 15px;margin-top:7px;border-radius:99px;background:rgba(13,20,36,.55)}
+  .ml{font-size:23px;line-height:1.15}
+  .turnmsg{flex:1;min-width:0;padding:0;font-size:13px;min-height:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bulge{font-size:12.5px;white-space:nowrap}
+  .camrow{position:absolute;left:0;top:33%;z-index:5;flex-direction:column;
+    gap:6px;margin:0;align-items:flex-start}
+  .camrow button{padding:6px 8px;font-size:11px;min-height:32px;background:rgba(9,17,25,.48)}
+  .battlebox{padding:10px 12px 11px;border-radius:18px;
+    background:linear-gradient(165deg,rgba(52,72,110,.38),rgba(13,20,36,.62) 55%,rgba(24,16,44,.66))}
+  .amount{display:flex;align-items:baseline;gap:7px;text-align:left;padding:0 4px 6px}
+  .amount b{font-size:26px;line-height:1}
+  .amount .risk{display:block;margin-left:auto;text-align:right;font-size:11.5px;
+    min-height:0;max-width:60%}
+  .holdrow{display:flex;gap:7px}
+  .holdbtn{flex:1;min-width:0;padding:0;min-height:56px;font-size:17px;border-radius:15px}
+  .holdbtn.maxed{font-size:15px;letter-spacing:.04em}
+  .subbtns{flex:0 0 78px;flex-direction:column;margin-top:0;gap:6px}
+  .subbtns button{flex:1;padding:0 2px;min-height:25px;font-size:11px;background:rgba(255,255,255,.04)}
+  .log{margin-top:6px;font-size:11.5px;line-height:1.4;max-height:16px;color:#9db4c4}
+  .log div{display:none}
+  .log div:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -443,26 +478,28 @@
     <div class="panel meterbox">
       <div class="meterrow">
         <div class="ml"><span id="levelMl">0</span><small> ml</small></div>
+        <div class="turnmsg" id="turnMsg"></div>
         <div class="bulge" id="bulgeText">水面はまだ低い</div>
       </div>
     </div>
-    <div class="turnmsg" id="turnMsg"></div>
     <div class="camrow" id="camRow">
       <button data-cam="front">正面</button>
-      <button data-cam="diag">斜め上</button>
-      <button data-cam="surface">水面ドアップ</button>
-      <button data-cam="side">横から</button>
+      <button data-cam="diag">斜め</button>
+      <button data-cam="surface">水面</button>
+      <button data-cam="side">横</button>
     </div>
     <div class="spacer"></div>
     <div class="panel battlebox">
       <div class="amount">
         <b id="amountNum">0</b><span> ml 注ぐ</span>
-        <span class="risk" id="riskText">長押しで量をためて、離して注ぐ</span>
+        <span class="risk" id="riskText">離すと注ぐ・最大50ml</span>
       </div>
-      <button class="holdbtn" id="holdBtn">長押しで注ぐ量をためる</button>
-      <div class="subbtns">
-        <button id="unitBtn">1単位だけ注ぐ</button>
-        <button id="quitBtn">やめる</button>
+      <div class="holdrow">
+        <button class="holdbtn" id="holdBtn">長押しで注ぐ量をためる</button>
+        <div class="subbtns">
+          <button id="unitBtn">少しだけ注ぐ</button>
+          <button id="quitBtn">やめる</button>
+        </div>
       </div>
       <div class="log" id="battleLog"></div>
     </div>
@@ -1405,11 +1442,25 @@ function tick(now){
   }
   if(dustMesh){ dustMesh.rotation.y=clockT*.02; dustMesh.position.y=Math.sin(clockT*.35)*.12; }
   var cv2=CAM_VIEWS[camView], sway=(camView==="surface")?.03:.14;
-  camPos.x+=(cv2.pos[0]+Math.sin(clockT*.22)*sway-camPos.x)*Math.min(1,dt*3.2);
+  /* 対戦中はHUDの実測高さに応じて引いて、本体全体が上下HUDの間に収まる構図にする
+     （5人対戦で上部チップが2段になっても容器が隠れない） */
+  var battleOn=$("scr-battle").classList.contains("on");
+  var availFrac=.66, centerFrac=.47;
+  if(battleOn){
+    var mb=document.querySelector(".meterbox").getBoundingClientRect();
+    var bb=document.querySelector(".battlebox").getBoundingClientRect();
+    if(bb.top>mb.bottom){
+      availFrac=Math.max(.4,(bb.top-mb.bottom)/innerHeight);
+      centerFrac=(mb.bottom+bb.top)/2/innerHeight;
+    }
+  }
+  var zoom=battleOn?(camView==="surface"?1.05:clamp(.78/availFrac,1.08,1.38)):1;
+  var lookLift=battleOn?(camView==="surface"?.03:-(0.525-centerFrac)*6.5):0;
+  camPos.x+=(cv2.pos[0]*zoom+Math.sin(clockT*.22)*sway-camPos.x)*Math.min(1,dt*3.2);
   camPos.y+=(cv2.pos[1]-camPos.y)*Math.min(1,dt*3.2);
-  camPos.z+=(cv2.pos[2]-camPos.z)*Math.min(1,dt*3.2);
+  camPos.z+=(cv2.pos[2]*zoom-camPos.z)*Math.min(1,dt*3.2);
   camLook.x+=(cv2.look[0]-camLook.x)*Math.min(1,dt*3.2);
-  camLook.y+=(cv2.look[1]-camLook.y)*Math.min(1,dt*3.2);
+  camLook.y+=(cv2.look[1]+lookLift-camLook.y)*Math.min(1,dt*3.2);
   camLook.z+=(cv2.look[2]-camLook.z)*Math.min(1,dt*3.2);
   camera.position.copy(camPos); camera.lookAt(camLook);
   renderer.render(scene,camera);
@@ -1939,7 +1990,7 @@ function renderBattle(){
     battle.level>460?"縁が近い…":
     battle.level>320?"だいぶ入ってきた":"水面はまだ低い";
   $("turnMsg").textContent=battle.over?"対戦終了":
-    (cur.me?"あなたの番。ギリギリを狙え":cur.name+" の番…");
+    (cur.me?"あなたの番":cur.name+"の番");
   $("battleLog").innerHTML=battle.log.map(function(l){
     return "<div>"+escapeHtml(l)+"</div>";
   }).join("");
@@ -2077,7 +2128,7 @@ function setAmount(a){
   var risk=$("riskText");
   if(!battle){ risk.textContent=""; return; }
   if(a<=0){
-    risk.textContent="長押しでためて離して注ぐ（単位 "+unitOf(profile.level)+"ml・最大50ml）";
+    risk.textContent="離すと注ぐ・最大50ml";
     risk.className="risk"; return;
   }
   var total=battle.level+a;
@@ -2115,7 +2166,7 @@ function chargeStep(now){
     var hb=$("holdBtn");
     hb.classList.remove("charging"); hb.classList.add("maxed");
     hb.textContent="50ml MAX！離して注ぐ";
-    $("riskText").textContent="最大50mlに到達（注ぎは止まった）";
+    $("riskText").textContent="最大50ml到達・注ぎは止まった";
     $("riskText").className="risk";
     tone(880,0,.14,"sine",.1); tone(1174,.1,.2,"sine",.1);
     vibrate([35,40,70]);
@@ -2471,7 +2522,9 @@ try{
   if(scr==="pour"){ showScreen("scr-battle"); pouring=true; targetLevel=targetLevel||320; updateWater(targetLevel);
     $("playerCards").innerHTML='<div class="pcard turn"><div class="nm">あなた</div><div class="rt">ブロンズ 1000</div><div class="st">注いでいる</div></div><div class="pcard"><div class="nm">CPU・ミドリ</div><div class="rt">ブロンズ 1010</div><div class="st">待機中</div></div>';
     $("levelMl").textContent=Math.round(targetLevel); $("turnMsg").textContent="あなたの番";
-    setAmount(50);
+    battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:targetLevel,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
+    setAmount(30);
+    var hb3=$("holdBtn"); hb3.classList.add("charging"); hb3.textContent="離して注ぐ！";
   }
   if(scr==="chargecap"){ showScreen("scr-battle"); pouring=false; potTiltTarget=0; potTilt=0;
     targetLevel=targetLevel||320; updateWater(targetLevel);
@@ -2480,7 +2533,7 @@ try{
     battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:targetLevel,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
     setAmount(50);
     var hb2=$("holdBtn"); hb2.classList.add("maxed"); hb2.textContent="50ml MAX！離して注ぐ";
-    $("riskText").textContent="最大50mlに到達（注ぎは止まった）"; $("riskText").className="risk";
+    $("riskText").textContent="最大50ml到達・注ぎは止まった"; $("riskText").className="risk";
   }
 }catch(e){} }catch(e){ waterMesh=null; }
 refreshHome();
