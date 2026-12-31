@@ -691,7 +691,7 @@
     <h2>遊び方</h2>
     <p>空のグラスに、全員で<b>交互に水を注いでいく</b>対戦です。グラスの縁は<b>500ml</b>。縁を超えても表面張力で少しだけ盛り上がりますが、その限界は毎試合ちがいます。</p>
     <p><b>長押し</b>で注ぐ量をためて、離すと注ぎます。1ターンで注げるのは<b>最大50ml</b>まで（荒らし対策）。長く押すほど速くたまるので、欲張りすぎ注意。溢れさせた人は<b>脱落</b>。脱落者が出たらグラスは430mlまで戻って、残った人で続けます。最後まで残った人が優勝です。</p>
-    <p>勝敗と順位で<b>レート</b>が動き、ブロンズからプレデターまでランクが上がります。マッチングはレート帯で行い、<b>15秒</b>見つからなければ同じくらいの強さのCPU戦になります。</p>
+    <p>勝敗と順位で<b>レート</b>が動き、ブロンズからアクアエンペラーまでランクが上がります。マッチングはレート帯で行い、<b>15秒</b>見つからなければ同じくらいの強さのCPU戦になります。</p>
     <p>対戦で<b>経験値</b>がたまってレベルアップすると、注ぐ単位が細かくなります（Lv1は10ml単位、Lv6以上は1ml単位）。コインは<b>スキンガチャ</b>に使えます。</p>
   </div>
 </div>
@@ -756,7 +756,7 @@ function toggleTheme(){
 }
 
 var RANKS = [
-  {min:2800,name:"プレデター",letter:"P",c1:"#ffd98a",c2:"#0a2e4a"},
+  {min:2800,name:"アクアエンペラー",letter:"A",c1:"#ffd98a",c2:"#0a2e4a"},
   {min:2400,name:"マスター",letter:"M",c1:"#e0b0ff",c2:"#4c1d95"},
   {min:2000,name:"ダイヤ",letter:"D",c1:"#a8ecff",c2:"#2477b8"},
   {min:1700,name:"プラチナ",letter:"Pt",c1:"#c8f5e8",c2:"#2e8f7a"},
@@ -2812,7 +2812,7 @@ function rankEmblem(rate,big){
   var r=rankOf(rate), idx=RANKS.indexOf(r), lvl=RANKS.length-1-idx; /* 0 bronze .. 6 predator */
   var gid="rg"+Math.floor(Math.random()*1e9);
   if(lvl>=6){
-    /* プレデター専用オリジナル: 溢れる直前の水滴が王冠状に弾け、波紋が渦を巻く深海＋金 */
+    /* アクアエンペラー専用オリジナル: 溢れる直前の水滴が王冠状に弾け、波紋が渦を巻く深海＋金 */
     return '<svg viewBox="0 0 100 100" aria-hidden="true" style="filter:drop-shadow(0 0 10px rgba(240,199,94,.85))"><defs>'+
       '<radialGradient id="'+gid+'p" cx=".5" cy=".36" r=".8">'+
       '<stop offset="0" stop-color="#1d6f9e"/><stop offset=".55" stop-color="#0a2e4a"/>'+
