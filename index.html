@@ -118,6 +118,25 @@
   .tabs button{flex:1;padding:10px;border-radius:10px;font-weight:900;color:var(--sub);min-height:44px}
   .tabs button.sel{background:rgba(87,200,242,.16);color:#fff;
     box-shadow:inset 0 0 0 1px rgba(127,208,245,.55)}
+  /* real-3D skin preview */
+  .skinpreview{position:relative;height:272px;border-radius:20px;overflow:hidden;margin-bottom:12px;
+    background:radial-gradient(75% 65% at 50% 42%,rgba(87,200,242,.22),transparent 70%),
+      radial-gradient(55% 40% at 50% 92%,rgba(232,193,90,.16),transparent 70%),
+      linear-gradient(170deg,#1c2a4a,#0d1526 62%,#080d1a);
+    border:1px solid rgba(127,208,245,.35);box-shadow:inset 0 0 55px rgba(0,0,0,.5)}
+  .preview3d{position:absolute;inset:0}
+  .preview3d canvas{display:block;width:100%;height:100%}
+  .skinpreview .pvinfo{position:absolute;left:14px;bottom:12px;z-index:2;pointer-events:none;
+    text-shadow:0 2px 12px rgba(0,0,0,.9)}
+  .skinpreview .pvname{font-size:21px;font-weight:900;letter-spacing:.04em}
+  .skinpreview .pvdesc{font-size:12px;color:#cfe9f7;font-weight:700;margin-top:2px}
+  .skinpreview .pvequip{position:absolute;right:12px;bottom:12px;z-index:3;padding:11px 18px;border-radius:99px;
+    font-weight:900;font-size:14px;letter-spacing:.08em;color:#04222f;min-height:46px;
+    background:linear-gradient(180deg,#bdeffb,#6fd0f5 55%,#35a8dd);
+    box-shadow:0 10px 26px rgba(53,168,221,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+  .skinpreview .pvequip:disabled{background:rgba(255,255,255,.14);color:#9db4c4;box-shadow:none;opacity:1}
+  .skinpreview .pvtag{position:absolute;left:14px;top:12px;z-index:2;font-size:11px;font-weight:900;
+    letter-spacing:.24em;color:#bfe6ff;text-shadow:0 0 14px rgba(87,200,242,.8);pointer-events:none}
   .skingrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .skincard{border-radius:16px;padding:14px 12px 12px;text-align:left;position:relative;overflow:hidden;
     background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
@@ -126,9 +145,12 @@
   .skincard.equipped{border-color:rgba(127,208,245,.85);
     box-shadow:0 0 0 1px rgba(127,208,245,.7),0 10px 26px rgba(53,168,221,.28)}
   .skincard.locked{opacity:.92}
-  .skincard .icon{height:56px;display:grid;place-items:center;margin-bottom:8px}
-  .skincard .icon svg{height:56px;width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
-  .skincard.locked .icon svg{filter:brightness(0) opacity(.55)}
+  .skincard .icon{height:82px;display:grid;place-items:center;margin-bottom:8px;border-radius:12px;
+    background:radial-gradient(70% 80% at 50% 45%,rgba(87,200,242,.16),transparent 75%)}
+  .skincard .icon img{height:82px;width:100%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+  .skincard.locked .icon img{filter:brightness(0) opacity(.5)}
+  .skincard.selected{border-color:rgba(255,217,138,.9);
+    box-shadow:0 0 0 1px rgba(255,217,138,.75),0 10px 26px rgba(232,193,90,.25)}
   .swatch{width:38px;height:38px;border-radius:50%;margin-bottom:8px;
     box-shadow:inset -7px -9px 13px rgba(0,0,0,.45),inset 6px 7px 10px rgba(255,255,255,.5),0 5px 12px rgba(0,0,0,.4)}
   .skincard b{font-size:14px;display:block;font-weight:900;letter-spacing:.02em}
@@ -217,6 +239,8 @@
     touch-action:none;user-select:none;-webkit-user-select:none}
   .holdbtn.charging{background:linear-gradient(180deg,#ffedbe,#f5b94e 55%,#e08f22);
     box-shadow:0 14px 38px rgba(240,170,60,.5),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(120,70,5,.45)}
+  .holdbtn.maxed{background:linear-gradient(180deg,#d8f7e8,#5fd8a4 55%,#22a86e);color:#03251a;
+    box-shadow:0 14px 38px rgba(47,201,138,.5),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(6,90,55,.45)}
   .subbtns{display:flex;gap:8px;margin-top:9px}
   .subbtns button{flex:1;padding:12px 4px;border-radius:13px;font-weight:800;background:rgba(255,255,255,.05);
     border:1px solid var(--line);min-height:48px}
@@ -285,7 +309,7 @@
   .rankrow.me{box-shadow:inset 0 0 0 1px rgba(127,208,245,.7);background:rgba(87,200,242,.13)}
   .rankempty{color:var(--sub);font-size:13px;padding:8px 2px;line-height:1.7}
   /* gacha stage */
-  .gachastage{position:relative;min-height:300px;border-radius:20px;overflow:hidden;text-align:center;
+  .gachastage{position:relative;min-height:348px;border-radius:20px;overflow:hidden;text-align:center;
     display:grid;place-items:center;padding:26px 10px;
     background:
       radial-gradient(75% 60% at 50% 42%,rgba(154,92,240,.30),transparent 70%),
@@ -315,6 +339,20 @@
   .gachastage .icon{height:118px;display:grid;place-items:center}
   .gachastage .icon svg{height:118px;width:auto;filter:drop-shadow(0 16px 26px rgba(0,0,0,.65))}
   .gachastage .big{font-size:26px;font-weight:900;letter-spacing:.05em;margin-top:8px}
+  .gachastage .gachainfo{position:absolute;left:0;right:0;bottom:14px;z-index:2;pointer-events:none;
+    padding:0 14px;text-shadow:0 2px 14px rgba(0,0,0,.95)}
+  .gachastage .gachainfo .big{margin-top:2px}
+  .gachastage.charging{box-shadow:inset 0 0 70px rgba(0,0,0,.75)}
+  .gachastage.charging.rar-SR{border-color:rgba(201,155,245,.85);
+    box-shadow:inset 0 0 80px rgba(120,50,220,.45)}
+  .gachastage.charging.rar-SSR{border-color:rgba(240,199,94,.95);
+    box-shadow:inset 0 0 90px rgba(217,165,46,.5)}
+  .gachastage.burst.rar-SR{border-color:rgba(201,155,245,.9)}
+  .gachastage.burst.rar-SSR{border-color:rgba(240,199,94,1);
+    box-shadow:inset 0 0 90px rgba(217,165,46,.45)}
+  .gachastage .rays{z-index:1}
+  .gachastage .flash{z-index:3}
+  .gachastage .particle{z-index:3}
   .gachamsg{font-weight:900;letter-spacing:.22em;color:#dff2fd;margin-top:18px;font-size:14px;
     text-shadow:0 0 16px rgba(87,200,242,.7)}
   .skipbtn{position:absolute;right:12px;bottom:12px;padding:8px 16px;border-radius:99px;font-size:12px;
@@ -454,9 +492,9 @@
     <button class="closebtn" data-close="ov-gacha">×</button>
     <h2>スキンガチャ</h2>
     <div class="gachastage" id="gachaResult">
-      <div>
-        <div class="orb"></div>
-        <div class="gachamsg">水のオーブを割ってスキンGET</div>
+      <div class="preview3d" id="gachaPreview"></div>
+      <div class="gachainfo">
+        <div class="gachamsg">実物スキンが現れる</div>
         <div class="sub">注ぐ容器とグラスのスキンが当たる／重複したらコイン還元</div>
       </div>
     </div>
@@ -473,6 +511,16 @@
     <div class="tabs">
       <button id="tabPot" class="sel">注ぐ容器</button>
       <button id="tabGlass">グラス</button>
+    </div>
+    <div class="skinpreview" id="skinPreviewBox">
+      <div class="preview3d" id="skinPreview"></div>
+      <div class="pvtag">実物プレビュー</div>
+      <div class="pvinfo">
+        <div><span class="rar" id="pvRar"></span></div>
+        <div class="pvname" id="pvName"></div>
+        <div class="pvdesc" id="pvDesc"></div>
+      </div>
+      <button class="pvequip" id="pvEquipBtn">装備する</button>
     </div>
     <div class="skingrid" id="skinGrid"></div>
   </div>
@@ -538,6 +586,10 @@ var SKINS = [
   {id:"pot-jade",type:"pot",shape:"hishaku",name:"翡翠のひしゃく",rar:"SR",desc:"長い柄のひしゃくで静かに注ぐ",color:0x2fae7d,metal:.15,rough:.2,op:1,css:"linear-gradient(140deg,#7fe8bb,#14734e)"},
   {id:"pot-gold",type:"pot",shape:"lamp",name:"黄金の魔法ランプ",rar:"SSR",desc:"細長い注ぎ口の魔法ランプ型",color:0xf5c542,metal:1,rough:.16,op:1,css:"linear-gradient(140deg,#ffe9a3,#c98f0e)"},
   {id:"pot-crystal",type:"pot",shape:"bottle",name:"水晶ワインボトル",rar:"SSR",desc:"首の長い透明ボトル",color:0xcfeef7,metal:.05,rough:.05,op:.5,css:"linear-gradient(140deg,#eaf9ff,#8fc8dd)"},
+  {id:"pot-milkcan",type:"pot",shape:"milkcan",name:"ミルク缶",rar:"N",desc:"両取っ手と円錐フタの牛乳缶",color:0xb9c4cc,metal:.9,rough:.34,op:1,css:"linear-gradient(140deg,#e8eef2,#7d8b94)"},
+  {id:"pot-tokkuri",type:"pot",shape:"tokkuri",name:"備前焼の徳利",rar:"R",desc:"細い首と丸い胴の徳利",color:0x9a5a3c,metal:.02,rough:.42,op:1,css:"linear-gradient(140deg,#c98a5f,#5e3420)"},
+  {id:"pot-bamboo",type:"pot",shape:"bamboo",name:"竹筒",rar:"SR",desc:"節のある竹筒から清らかに",color:0x7fae4e,metal:0,rough:.5,op:1,css:"linear-gradient(140deg,#b8d98a,#4e7a2e)"},
+  {id:"pot-champagne",type:"pot",shape:"champagne",name:"シャンパンボトル",rar:"SSR",desc:"金箔の首と太い胴の祝い瓶",color:0x1e4d33,metal:.15,rough:.12,op:1,css:"linear-gradient(140deg,#3f8a5f,#0e2e1e)"},
   {id:"glass-clear",type:"glass",shape:"tumbler",name:"透明タンブラー",rar:"N",desc:"王道のタンブラー",color:0xffffff,metal:0,rough:.03,op:.14,css:"linear-gradient(140deg,#ffffff,#a9c9d8)"},
   {id:"glass-smoke",type:"glass",shape:"mug",name:"スモークビアマグ",rar:"N",desc:"取っ手付きの分厚いマグ",color:0x9aa7b1,metal:0,rough:.06,op:.4,css:"linear-gradient(140deg,#c3ced4,#55636d)"},
   {id:"glass-amber",type:"glass",shape:"wine",name:"琥珀ワイングラス",rar:"R",desc:"脚付き、丸いボウル",color:0xd98a2b,metal:0,rough:.04,op:.42,css:"linear-gradient(140deg,#ffcf7d,#a35c0e)"},
@@ -545,7 +597,11 @@ var SKINS = [
   {id:"glass-emerald",type:"glass",shape:"yunomi",name:"翠玉の湯呑み",rar:"SR",desc:"陶器の湯呑み、末広がり",color:0x1fae7d,metal:0,rough:.22,op:.97,css:"linear-gradient(140deg,#7fe8bb,#0e6e4c)"},
   {id:"glass-ruby",type:"glass",shape:"testtube",name:"紅玉の試験管",rar:"SR",desc:"スタンド付きの細い試験管",color:0xc22440,metal:0,rough:.04,op:.42,css:"linear-gradient(140deg,#ff8fa3,#7d1226)"},
   {id:"glass-diamond",type:"glass",shape:"goblet",name:"ダイヤカットゴブレット",rar:"SSR",desc:"カット面が光を散らす脚付き",color:0xeaf9ff,metal:.05,rough:.02,op:.3,css:"linear-gradient(140deg,#ffffff,#9fd8ee)"},
-  {id:"glass-aurora",type:"glass",shape:"trophy",name:"オーロラトロフィー",rar:"SSR",desc:"両取っ手の優勝カップ型",color:0xb48ef0,metal:.25,rough:.05,op:.42,css:"linear-gradient(140deg,#a8ecff,#c99bf5 55%,#8ef0c8)"}
+  {id:"glass-aurora",type:"glass",shape:"trophy",name:"オーロラトロフィー",rar:"SSR",desc:"両取っ手の優勝カップ型",color:0xb48ef0,metal:.25,rough:.05,op:.42,css:"linear-gradient(140deg,#a8ecff,#c99bf5 55%,#8ef0c8)"},
+  {id:"glass-beaker",type:"glass",shape:"beaker",name:"実験ビーカー",rar:"N",desc:"目盛りと注ぎ口付きビーカー",color:0xe8f4f8,metal:0,rough:.04,op:.3,css:"linear-gradient(140deg,#ffffff,#b8d4e0)"},
+  {id:"glass-masu",type:"glass",shape:"masu",name:"檜の枡",rar:"R",desc:"四角い木の枡、縁が勝負",color:0xd8b078,metal:0,rough:.55,op:1,css:"linear-gradient(140deg,#f0d4a0,#a87c44)"},
+  {id:"glass-flute",type:"glass",shape:"flute",name:"シャンパングラス",rar:"SR",desc:"細長く高い脚付きフルート",color:0xf5d98a,metal:.05,rough:.03,op:.4,css:"linear-gradient(140deg,#fff0c0,#c9a23e)"},
+  {id:"glass-shell",type:"glass",shape:"shell",name:"真珠貝の器",rar:"SSR",desc:"扇形に開く真珠色の貝殻",color:0xf2dce8,metal:.1,rough:.18,op:.97,css:"linear-gradient(140deg,#ffffff,#e8b8d4)"}
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===id) return SKINS[i]; return SKINS[0]; }
 
@@ -685,102 +741,168 @@ function clearGroup(gr){
   }
 }
 /* pot shapes: spout tip at local origin, body to the right */
-function buildPot(shape){
-  clearGroup(potGroup);
-  var M=potMat, A=potAccentMat, V=function(x,y,z){ return new THREE.Vector3(x,y,z||0); };
+function buildPot(shape,group,mat,accent){
+  var G=group||potGroup;
+  clearGroup(G);
+  var M=mat||potMat, A=accent||potAccentMat, V=function(x,y,z){ return new THREE.Vector3(x,y,z||0); };
   if(shape==="kyusu"){
     var body=latheMesh([[0,-.5],[.55,-.48],[.85,-.25],[.92,.08],[.78,.4],[.45,.56],[0,.6]],M);
-    body.position.set(1.4,.12,0); body.scale.y=.88; potGroup.add(body);
-    potGroup.add(tubeBetween(V(.78,.3),V(0,.02),.16,.06,M));
+    body.position.set(1.4,.12,0); body.scale.y=.88; G.add(body);
+    G.add(tubeBetween(V(.78,.3),V(0,.02),.16,.06,M));
     var side=part(new THREE.CylinderGeometry(.085,.1,1.05,20),A,2.55,.32,0);
-    side.rotation.z=Math.PI/2-.18; potGroup.add(side);
-    var lid=part(new THREE.SphereGeometry(.34,36,20),M,1.4,.66,0); lid.scale.y=.4; potGroup.add(lid);
-    potGroup.add(part(new THREE.SphereGeometry(.1,20,16),A,1.4,.82,0));
+    side.rotation.z=Math.PI/2-.18; G.add(side);
+    var lid=part(new THREE.SphereGeometry(.34,36,20),M,1.4,.66,0); lid.scale.y=.4; G.add(lid);
+    G.add(part(new THREE.SphereGeometry(.1,20,16),A,1.4,.82,0));
   }else if(shape==="bottle"){
     var bb=latheMesh([[0,-.8],[.52,-.78],[.62,-.55],[.62,.3],[.48,.78],[.24,1.12],[.21,1.34],[.25,1.4],[0,1.4]],M);
-    bb.position.set(1.6,.42,0); bb.rotation.z=.38; potGroup.add(bb);
-    potGroup.add(tubeBetween(V(1.02,1.52),V(0,0),.19,.08,M));
-    var lip=part(new THREE.TorusGeometry(.09,.03,10,28),A,.02,.02,0); lip.rotation.y=Math.PI/2.5; potGroup.add(lip);
+    bb.position.set(1.6,.42,0); bb.rotation.z=.38; G.add(bb);
+    G.add(tubeBetween(V(1.02,1.52),V(0,0),.19,.08,M));
+    var lip=part(new THREE.TorusGeometry(.09,.03,10,28),A,.02,.02,0); lip.rotation.y=Math.PI/2.5; G.add(lip);
     var label=part(new THREE.CylinderGeometry(.635,.635,.5,48,1,true),
       new THREE.MeshStandardMaterial({color:0xf2ead6,roughness:.6,envMapIntensity:.6}),1.72,.18,0);
-    label.rotation.z=.38; potGroup.add(label);
+    label.rotation.z=.38; G.add(label);
   }else if(shape==="watering"){
-    var can=part(new THREE.CylinderGeometry(.78,.84,1.15,56),M,1.5,.18,0); potGroup.add(can);
-    var top=part(new THREE.CylinderGeometry(.34,.6,.3,48),M,1.5,.9,0); potGroup.add(top);
-    potGroup.add(tubeBetween(V(.92,.28),V(.12,.02),.11,.07,M));
+    var can=part(new THREE.CylinderGeometry(.78,.84,1.15,56),M,1.5,.18,0); G.add(can);
+    var top=part(new THREE.CylinderGeometry(.34,.6,.3,48),M,1.5,.9,0); G.add(top);
+    G.add(tubeBetween(V(.92,.28),V(.12,.02),.11,.07,M));
     var rose=part(new THREE.CylinderGeometry(.2,.09,.22,32),A,.05,0,0);
-    rose.rotation.z=Math.PI/2.4; potGroup.add(rose);
-    var arc=part(new THREE.TorusGeometry(.62,.055,12,48,Math.PI),A,1.5,.78,0); potGroup.add(arc);
+    rose.rotation.z=Math.PI/2.4; G.add(rose);
+    var arc=part(new THREE.TorusGeometry(.62,.055,12,48,Math.PI),A,1.5,.78,0); G.add(arc);
     var rear=part(new THREE.TorusGeometry(.42,.05,12,40,Math.PI),A,2.28,.3,0);
-    rear.rotation.z=-Math.PI/2; potGroup.add(rear);
+    rear.rotation.z=-Math.PI/2; G.add(rear);
     var seam=part(new THREE.TorusGeometry(.82,.025,8,64),A,1.5,-.32,0);
-    seam.rotation.x=Math.PI/2; potGroup.add(seam);
+    seam.rotation.x=Math.PI/2; G.add(seam);
   }else if(shape==="flask"){
     var fl=latheMesh([[0,-.72],[.82,-.7],[.86,-.55],[.34,.62],[.3,.95],[.34,1.02],[.34,1.1],[0,1.1]],M);
-    fl.position.set(1.45,.32,0); potGroup.add(fl);
+    fl.position.set(1.45,.32,0); G.add(fl);
     var liq=latheMesh([[0,-.66],[.74,-.64],[.5,.05],[0,.08]],
       new THREE.MeshPhysicalMaterial({color:0x3f9fd8,transparent:true,opacity:.75,roughness:.05,clearcoat:1,envMapIntensity:1.4}));
-    liq.position.set(1.45,.32,0); potGroup.add(liq);
-    potGroup.add(tubeBetween(V(1.28,1.28),V(0,0),.17,.09,M));
+    liq.position.set(1.45,.32,0); G.add(liq);
+    G.add(tubeBetween(V(1.28,1.28),V(0,0),.17,.09,M));
     var ring=part(new THREE.TorusGeometry(.34,.04,10,40),A,1.45,1.36,0);
-    ring.rotation.x=Math.PI/2; potGroup.add(ring);
+    ring.rotation.x=Math.PI/2; G.add(ring);
     for(var i=0;i<3;i++){
       var tick=part(new THREE.TorusGeometry(.72-i*.14,.014,6,56),A,1.45,-.1+i*.3,0);
-      tick.rotation.x=Math.PI/2; potGroup.add(tick);
+      tick.rotation.x=Math.PI/2; G.add(tick);
     }
   }else if(shape==="bucket"){
     var bk=part(new THREE.CylinderGeometry(.88,.66,1.25,56,1,true),M,1.55,.25,0);
-    bk.material=M; potGroup.add(bk);
-    var bbase=part(new THREE.CylinderGeometry(.66,.6,.1,56),M,1.55,-.38,0); potGroup.add(bbase);
+    bk.material=M; G.add(bk);
+    var bbase=part(new THREE.CylinderGeometry(.66,.6,.1,56),M,1.55,-.38,0); G.add(bbase);
     var brim=part(new THREE.TorusGeometry(.88,.045,12,64),A,1.55,.88,0);
-    brim.rotation.x=Math.PI/2; potGroup.add(brim);
+    brim.rotation.x=Math.PI/2; G.add(brim);
     var bwater=part(new THREE.CircleGeometry(.82,48),
       new THREE.MeshPhysicalMaterial({color:0x6fb9d4,transparent:true,opacity:.8,roughness:.03,clearcoat:1,envMapIntensity:1.6}));
-    bwater.rotation.x=-Math.PI/2; bwater.position.set(1.55,.8,0); potGroup.add(bwater);
+    bwater.rotation.x=-Math.PI/2; bwater.position.set(1.55,.8,0); G.add(bwater);
     var bhandle=part(new THREE.TorusGeometry(.85,.04,10,56,Math.PI),A,1.55,.88,0);
-    bhandle.rotation.z=.25; potGroup.add(bhandle);
-    potGroup.add(tubeBetween(V(.82,.72),V(0,0),.2,.07,M));
+    bhandle.rotation.z=.25; G.add(bhandle);
+    G.add(tubeBetween(V(.82,.72),V(0,0),.2,.07,M));
     [.45,-.05].forEach(function(y){
       var rib=part(new THREE.TorusGeometry(.8-(.45-y)*.18,.028,8,64),A,1.55,y,0);
-      rib.rotation.x=Math.PI/2; potGroup.add(rib);
+      rib.rotation.x=Math.PI/2; G.add(rib);
     });
   }else if(shape==="hishaku"){
-    var cup=part(new THREE.CylinderGeometry(.58,.5,.62,48,1,true),M,1.05,.32,0); potGroup.add(cup);
-    var cbase=part(new THREE.CylinderGeometry(.5,.46,.08,48),M,1.05,.03,0); potGroup.add(cbase);
+    var cup=part(new THREE.CylinderGeometry(.58,.5,.62,48,1,true),M,1.05,.32,0); G.add(cup);
+    var cbase=part(new THREE.CylinderGeometry(.5,.46,.08,48),M,1.05,.03,0); G.add(cbase);
     var cwater=part(new THREE.CircleGeometry(.53,44),
       new THREE.MeshPhysicalMaterial({color:0x6fb9d4,transparent:true,opacity:.85,roughness:.03,clearcoat:1,envMapIntensity:1.6}));
-    cwater.rotation.x=-Math.PI/2; cwater.position.set(1.05,.56,0); potGroup.add(cwater);
+    cwater.rotation.x=-Math.PI/2; cwater.position.set(1.05,.56,0); G.add(cwater);
     [.6,.32,.06].forEach(function(y){
       var band2=part(new THREE.TorusGeometry(.575-(.6-y)*.12,.03,8,56),A,1.05,y,0);
-      band2.rotation.x=Math.PI/2; potGroup.add(band2);
+      band2.rotation.x=Math.PI/2; G.add(band2);
     });
-    potGroup.add(tubeBetween(V(1.45,.45),V(3.05,1.45),.075,.06,A));
-    potGroup.add(tubeBetween(V(.58,.52),V(0,0),.13,.06,M));
+    G.add(tubeBetween(V(1.45,.45),V(3.05,1.45),.075,.06,A));
+    G.add(tubeBetween(V(.58,.52),V(0,0),.13,.06,M));
   }else if(shape==="lamp"){
     var lampBody=latheMesh([[0,-.42],[.6,-.4],[.92,-.12],[.88,.22],[.5,.48],[0,.54]],M);
-    lampBody.position.set(1.62,.12,0); lampBody.scale.set(1.22,.88,1); potGroup.add(lampBody);
-    potGroup.add(tubeBetween(V(.85,.32),V(.38,.16),.15,.085,M));
-    potGroup.add(tubeBetween(V(.38,.16),V(0,0),.085,.04,M));
+    lampBody.position.set(1.62,.12,0); lampBody.scale.set(1.22,.88,1); G.add(lampBody);
+    G.add(tubeBetween(V(.85,.32),V(.38,.16),.15,.085,M));
+    G.add(tubeBetween(V(.38,.16),V(0,0),.085,.04,M));
     var lhandle=part(new THREE.TorusGeometry(.34,.055,12,44),M,2.62,.42,0);
-    lhandle.rotation.z=-.4; potGroup.add(lhandle);
-    var llid=part(new THREE.SphereGeometry(.3,36,20),M,1.5,.56,0); llid.scale.y=.45; potGroup.add(llid);
-    potGroup.add(part(new THREE.ConeGeometry(.09,.3,20),A,1.5,.82,0));
-    var foot=part(new THREE.CylinderGeometry(.42,.55,.16,44),A,1.5,-.34,0); potGroup.add(foot);
+    lhandle.rotation.z=-.4; G.add(lhandle);
+    var llid=part(new THREE.SphereGeometry(.3,36,20),M,1.5,.56,0); llid.scale.y=.45; G.add(llid);
+    G.add(part(new THREE.ConeGeometry(.09,.3,20),A,1.5,.82,0));
+    var foot=part(new THREE.CylinderGeometry(.42,.55,.16,44),A,1.5,-.34,0); G.add(foot);
     var gem=part(new THREE.OctahedronGeometry(.13),
       new THREE.MeshPhysicalMaterial({color:0xc22440,roughness:.05,clearcoat:1,envMapIntensity:2.2}),1.5,.18,.78);
-    potGroup.add(gem);
+    G.add(gem);
+  }else if(shape==="milkcan"){
+    var mc=latheMesh([[0,-.78],[.62,-.76],[.74,-.5],[.74,.42],[.6,.72],[.42,.86],[0,.88]],M);
+    mc.position.set(1.5,.22,0); G.add(mc);
+    var mclid=part(new THREE.ConeGeometry(.48,.42,48),A,1.5,1.28,0); G.add(mclid);
+    G.add(part(new THREE.SphereGeometry(.11,20,16),A,1.5,1.56,0));
+    [-1,1].forEach(function(sgn){
+      var mh2=part(new THREE.TorusGeometry(.3,.045,10,40,Math.PI),A,1.5+sgn*.74,.55,0);
+      mh2.rotation.z=sgn>0?-Math.PI/2:Math.PI/2; G.add(mh2);
+    });
+    [.42,-.18,-.62].forEach(function(y){
+      var mb=part(new THREE.TorusGeometry(.745,.028,8,64),A,1.5,.22+y,0);
+      mb.rotation.x=Math.PI/2; G.add(mb);
+    });
+    G.add(tubeBetween(V(.88,.78),V(0,0),.16,.07,M));
+    var mlip=part(new THREE.TorusGeometry(.07,.022,10,28),A,0,0,0);
+    mlip.rotation.y=Math.PI/2.6; G.add(mlip);
+  }else if(shape==="tokkuri"){
+    var tk=latheMesh([[0,-.72],[.58,-.7],[.82,-.42],[.86,-.05],[.66,.34],[.34,.62],[.27,.92],[.3,1.12],[.38,1.22],[0,1.24]],M);
+    tk.position.set(1.5,.3,0); tk.rotation.z=.3; G.add(tk);
+    G.add(tubeBetween(V(1.13,1.42),V(0,0),.24,.09,M));
+    var tklip=part(new THREE.TorusGeometry(.1,.03,10,30),A,.02,.02,0);
+    tklip.rotation.y=Math.PI/2.5; G.add(tklip);
+    [.28,-.05].forEach(function(y){
+      var tband=part(new THREE.TorusGeometry(.85-Math.abs(y)*.35,.024,8,64),
+        new THREE.MeshStandardMaterial({color:0xf0e2cc,roughness:.5,envMapIntensity:.7}),
+        1.5-Math.sin(.3)*y,.3+Math.cos(.3)*y,0);
+      tband.rotation.set(Math.PI/2,0,.3); G.add(tband);
+    });
+    var tkfoot=part(new THREE.CylinderGeometry(.5,.58,.1,44),A,1.72,-.36,0);
+    tkfoot.rotation.z=.3; G.add(tkfoot);
+  }else if(shape==="bamboo"){
+    var bg=new THREE.Group(); bg.position.set(1.55,.25,0); bg.rotation.z=.42; G.add(bg);
+    var tube=part(new THREE.CylinderGeometry(.5,.54,1.9,44,1,true),M,0,0,0); bg.add(tube);
+    var bbase2=part(new THREE.CylinderGeometry(.54,.5,.12,44),A,0,-.95,0); bg.add(bbase2);
+    [-.62,0,.62].forEach(function(y){
+      var node=part(new THREE.TorusGeometry(.525,.055,12,52),A,0,y,0);
+      node.rotation.x=Math.PI/2; bg.add(node);
+    });
+    var bwater2=part(new THREE.CircleGeometry(.45,40),
+      new THREE.MeshPhysicalMaterial({color:0x8fd4e8,transparent:true,opacity:.85,roughness:.03,clearcoat:1,envMapIntensity:1.6}));
+    bwater2.rotation.x=-Math.PI/2; bwater2.position.y=.82; bg.add(bwater2);
+    for(var bi=0;bi<7;bi++){
+      var ba=bi/7*Math.PI*2;
+      var groove=part(new THREE.CylinderGeometry(.012,.012,1.82,6),A,Math.cos(ba)*.515,0,Math.sin(ba)*.515);
+      bg.add(groove);
+    }
+    var rope=part(new THREE.TorusGeometry(.56,.035,10,52),new THREE.MeshStandardMaterial({color:0x8a6a42,roughness:.8}),0,.38,0);
+    rope.rotation.x=Math.PI/2; bg.add(rope);
+    G.add(tubeBetween(V(1.12,1.06),V(0,0),.17,.06,A));
+  }else if(shape==="champagne"){
+    var ch=latheMesh([[0,-.82],[.58,-.8],[.7,-.55],[.7,.22],[.58,.68],[.3,1.02],[.26,1.3],[.3,1.38],[0,1.38]],M);
+    ch.position.set(1.6,.42,0); ch.rotation.z=.36; G.add(ch);
+    G.add(tubeBetween(V(1.08,1.58),V(0,0),.15,.06,M));
+    var foil=part(new THREE.CylinderGeometry(.3,.36,.62,40),
+      new THREE.MeshPhysicalMaterial({color:0xf0c75e,metalness:1,roughness:.22,clearcoat:.6,envMapIntensity:2}),1.28,1.32,0);
+    foil.rotation.z=.36; G.add(foil);
+    var chlip=part(new THREE.TorusGeometry(.08,.028,10,28),
+      new THREE.MeshPhysicalMaterial({color:0xf0c75e,metalness:1,roughness:.2,envMapIntensity:2}),.02,.02,0);
+    chlip.rotation.y=Math.PI/2.5; G.add(chlip);
+    var chlabel=part(new THREE.CylinderGeometry(.71,.71,.58,48,1,true),
+      new THREE.MeshStandardMaterial({color:0xf6ecd4,roughness:.55,envMapIntensity:.7}),1.74,.16,0);
+    chlabel.rotation.z=.36; G.add(chlabel);
+    var chseal=part(new THREE.CylinderGeometry(.715,.715,.16,48,1,true),
+      new THREE.MeshPhysicalMaterial({color:0x8e2233,roughness:.3,clearcoat:.8,envMapIntensity:1.2}),1.66,.42,0);
+    chseal.rotation.z=.36; G.add(chseal);
   }else{ /* kettle */
     var kb=latheMesh([[0,-.62],[.5,-.6],[.78,-.38],[.88,0],[.82,.42],[.6,.68],[.34,.8],[0,.84]],M);
-    kb.position.set(1.28,.28,0); potGroup.add(kb);
-    potGroup.add(tubeBetween(V(.78,.42),V(0,0),.17,.075,M));
+    kb.position.set(1.28,.28,0); G.add(kb);
+    G.add(tubeBetween(V(.78,.42),V(0,0),.17,.075,M));
     var klip=part(new THREE.TorusGeometry(.075,.022,10,28),A,0,0,0);
-    klip.rotation.y=Math.PI/2.6; potGroup.add(klip);
+    klip.rotation.y=Math.PI/2.6; G.add(klip);
     var khandle=part(new THREE.TorusGeometry(.52,.07,14,48,Math.PI*1.15),A,1.95,.42,0);
-    khandle.rotation.z=-.5; potGroup.add(khandle);
-    var klid=part(new THREE.SphereGeometry(.36,40,24),M,1.28,1.1,0); klid.scale.y=.42; potGroup.add(klid);
-    potGroup.add(part(new THREE.SphereGeometry(.11,24,18),A,1.28,1.28,0));
+    khandle.rotation.z=-.5; G.add(khandle);
+    var klid=part(new THREE.SphereGeometry(.36,40,24),M,1.28,1.1,0); klid.scale.y=.42; G.add(klid);
+    G.add(part(new THREE.SphereGeometry(.11,24,18),A,1.28,1.28,0));
     var kband=part(new THREE.TorusGeometry(.87,.03,10,64),A,1.28,.28,0);
-    kband.rotation.x=Math.PI/2; potGroup.add(kband);
+    kband.rotation.x=Math.PI/2; G.add(kband);
   }
 }
 /* glass shapes: rim at y=3.0 for all */
@@ -792,17 +914,24 @@ var GLASS_PTS={
   yunomi:[[0,0],[.62,0],[.7,.12],[.85,1.2],[1.05,2.4],[1.18,3.0],[1.06,3.0],[.92,2.4],[.74,1.2],[.6,.3],[0,.3]],
   testtube:[[0,.25],[.42,.28],[.58,.55],[.6,1.5],[.6,3.0],[.5,3.0],[.5,.65],[.38,.42],[0,.4]],
   goblet:[[0,.5],[.5,.55],[1.0,1.1],[1.25,2.0],[1.22,3.0],[1.1,3.0],[1.12,2.0],[.9,1.15],[.4,.75],[0,.72]],
-  trophy:[[0,.6],[.55,.65],[.95,1.3],[1.28,2.4],[1.34,3.0],[1.22,3.0],[1.15,2.4],[.84,1.35],[.45,.85],[0,.82]]
+  trophy:[[0,.6],[.55,.65],[.95,1.3],[1.28,2.4],[1.34,3.0],[1.22,3.0],[1.15,2.4],[.84,1.35],[.45,.85],[0,.82]],
+  beaker:[[0,0],[1.02,0],[1.12,.06],[1.14,.3],[1.14,2.92],[1.18,3.0],[1.04,3.0],[1.02,.4],[.92,.28],[0,.28]],
+  masu:[[0,0],[1.0,0],[1.06,.1],[1.14,1.5],[1.2,3.0],[1.08,3.0],[1.0,1.5],[.94,.34],[0,.34]],
+  flute:[[0,.5],[.34,.56],[.52,1.0],[.58,1.9],[.56,2.94],[.56,3.0],[.47,3.0],[.48,1.9],[.42,1.05],[.24,.72],[0,.7]],
+  shell:[[0,.42],[.62,.46],[1.12,.82],[1.42,1.7],[1.5,2.55],[1.46,3.0],[1.34,3.0],[1.36,2.5],[1.26,1.7],[.98,.95],[.5,.68],[0,.66]]
 };
 var GLASS_R={
   tumbler:[[0,.9],[1,1.1]], mug:[[0,.97],[1,.98]],
   wine:[[0,.32],[.25,.88],[.55,1.07],[1,.9]],
   goldfish:[[0,.55],[.3,1.18],[.7,1.2],[1,.9]],
   yunomi:[[0,.57],[1,1.03]], testtube:[[0,.45],[1,.47]],
-  goblet:[[0,.36],[.4,.94],[1,1.07]], trophy:[[0,.42],[.5,.9],[1,1.19]]
+  goblet:[[0,.36],[.4,.94],[1,1.07]], trophy:[[0,.42],[.5,.9],[1,1.19]],
+  beaker:[[0,.95],[1,1.0]], masu:[[0,.9],[1,1.04]],
+  flute:[[0,.26],[.35,.46],[1,.44]],
+  shell:[[0,.44],[.4,1.12],[1,1.3]]
 };
-function glassInnerR(frac){
-  var t=GLASS_R[curGlassShape]||GLASS_R.tumbler;
+function glassInnerR(frac,shape){
+  var t=GLASS_R[shape||curGlassShape]||GLASS_R.tumbler;
   for(var i=1;i<t.length;i++){
     if(frac<=t[i][0]){
       var a=t[i-1],b=t[i],f=(frac-a[0])/Math.max(.0001,b[0]-a[0]);
@@ -811,76 +940,142 @@ function glassInnerR(frac){
   }
   return t[t.length-1][1];
 }
-function buildGlass(shape){
-  clearGroup(glassGroup);
-  curGlassShape=shape;
-  var seg=(shape==="goblet")?14:96;
-  var g=latheMesh(GLASS_PTS[shape]||GLASS_PTS.tumbler,glassMat,seg);
-  g.castShadow=false; g.renderOrder=4; glassGroup.add(g);
-  var rimR=(GLASS_PTS[shape]||GLASS_PTS.tumbler).reduce(function(m,p){return p[1]>=2.99?Math.max(m,p[0]):m;},0);
-  var rimRing=part(new THREE.TorusGeometry(rimR-.06,.028,14,96),
-    new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.8,roughness:.03,
-      clearcoat:1,envMapIntensity:2.4,depthWrite:false}),0,3.0,0);
-  rimRing.rotation.x=Math.PI/2; rimRing.renderOrder=5; glassGroup.add(rimRing);
+function buildGlass(shape,group,mat,accent,mainScene){
+  var G=group||glassGroup;
+  clearGroup(G);
+  if(mainScene!==false) curGlassShape=shape;
+  var GM=mat||glassMat, GA=accent||potAccentMat;
+  var seg=(shape==="goblet")?14:(shape==="shell")?36:96;
+  if(shape==="masu"){
+    /* square wooden masu: four slanted walls + floor + rim frame */
+    var wallT=.14, topHalf=1.2, botHalf=1.02, masuH=3.0;
+    for(var mi=0;mi<4;mi++){
+      var wall=part(new THREE.BoxGeometry((topHalf+botHalf),masuH,wallT),GM,0,masuH/2,0);
+      var ang=mi*Math.PI/2;
+      wall.position.set(Math.sin(ang)*1.08,masuH/2,Math.cos(ang)*1.08);
+      wall.rotation.y=ang; wall.rotation.x=Math.cos(ang)*.055; wall.rotation.z=-Math.sin(ang)*.055;
+      G.add(wall);
+      var rimBar=part(new THREE.BoxGeometry(2.56,.13,.2),GA,0,3.02,0);
+      rimBar.position.set(Math.sin(ang)*1.2,3.02,Math.cos(ang)*1.2);
+      rimBar.rotation.y=ang; G.add(rimBar);
+      var grainMat=new THREE.MeshStandardMaterial({color:0x8a6238,roughness:.7});
+      [.75,1.5,2.25].forEach(function(gy){
+        var grain=part(new THREE.BoxGeometry(2.1,.035,.02),grainMat,0,0,0);
+        grain.position.set(Math.sin(ang)*1.17,gy,Math.cos(ang)*1.17);
+        grain.rotation.y=ang; G.add(grain);
+      });
+      [-.55,0,.55].forEach(function(off){
+        var seam2=part(new THREE.BoxGeometry(.035,2.9,.02),grainMat,0,0,0);
+        seam2.position.set(Math.sin(ang)*1.17+Math.cos(ang)*off,1.5,
+          Math.cos(ang)*1.17-Math.sin(ang)*off);
+        seam2.rotation.y=ang; G.add(seam2);
+      });
+    }
+    var mfloor=part(new THREE.BoxGeometry(2.1,.16,2.1),GM,0,.1,0); G.add(mfloor);
+    var mbase=part(new THREE.BoxGeometry(2.24,.14,2.24),GA,0,.04,0); G.add(mbase);
+  }else{
+    var g=latheMesh(GLASS_PTS[shape]||GLASS_PTS.tumbler,GM,seg);
+    g.castShadow=false; g.renderOrder=4; G.add(g);
+    var rimR=(GLASS_PTS[shape]||GLASS_PTS.tumbler).reduce(function(m,p){return p[1]>=2.99?Math.max(m,p[0]):m;},0);
+    var rimRing=part(new THREE.TorusGeometry(rimR-.06,.028,14,96),
+      new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.8,roughness:.03,
+        clearcoat:1,envMapIntensity:2.4,depthWrite:false}),0,3.0,0);
+    rimRing.rotation.x=Math.PI/2; rimRing.renderOrder=5; G.add(rimRing);
+  }
+  if(shape==="beaker"){
+    var spout=part(new THREE.ConeGeometry(.22,.42,24),GM,-1.2,3.02,0);
+    spout.rotation.z=Math.PI/2.3; spout.scale.z=.55; spout.renderOrder=4; G.add(spout);
+    var bhandle=part(new THREE.TorusGeometry(.44,.06,12,44,Math.PI),GM,1.14,1.9,0);
+    bhandle.rotation.z=-Math.PI/2; bhandle.renderOrder=4; G.add(bhandle);
+    [.8,1.3,1.8,2.3].forEach(function(y,i){
+      var tick3=part(new THREE.BoxGeometry(i%2?.34:.5,.035,.02),
+        new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75}),-.72,y,1.02);
+      tick3.rotation.y=-.6; G.add(tick3);
+    });
+    var bbase3=part(new THREE.CylinderGeometry(1.06,1.0,.18,72),
+      new THREE.MeshPhysicalMaterial({color:0xcfe8f2,transparent:true,opacity:.42,roughness:.06,
+        clearcoat:1,envMapIntensity:1.8,depthWrite:false}),0,.1,0);
+    bbase3.renderOrder=3; G.add(bbase3);
+  }
+  if(shape==="shell"){
+    g.scale.z=.74;
+    var ridgeMat=new THREE.MeshPhysicalMaterial({color:0xe8a8c8,roughness:.22,clearcoat:.9,
+      iridescence:.7,iridescenceIOR:1.3,envMapIntensity:1.8});
+    for(var si2=0;si2<11;si2++){
+      var sa=-1.05+si2*.21;
+      var ridge=tubeBetween(new THREE.Vector3(Math.sin(sa)*.34,.66,Math.cos(sa)*.3+.3),
+        new THREE.Vector3(Math.sin(sa)*1.4,2.72,Math.cos(sa)*1.06+.3),.032,.05,ridgeMat);
+      ridge.renderOrder=5; G.add(ridge);
+      var bump=part(new THREE.SphereGeometry(.105,18,14),ridgeMat,
+        Math.sin(sa)*1.44,2.94,Math.cos(sa)*1.1+.3);
+      bump.scale.y=.72; G.add(bump);
+    }
+    var hinge=part(new THREE.SphereGeometry(.36,28,20),GA,0,.48,-.5);
+    hinge.scale.set(1.35,.72,.85); G.add(hinge);
+    var pearl=part(new THREE.SphereGeometry(.24,32,24),
+      new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.06,clearcoat:1,iridescence:.95,
+        iridescenceIOR:1.3,envMapIntensity:2.6}),.78,1.05,1.02);
+    G.add(pearl);
+  }
   if(shape==="tumbler"||shape==="mug"){
     var base=part(new THREE.CylinderGeometry(.96,.9,.24,72),
       new THREE.MeshPhysicalMaterial({color:0xcfe8f2,transparent:true,opacity:.42,roughness:.06,
         clearcoat:1,envMapIntensity:1.8,depthWrite:false}),0,.13,0);
-    base.renderOrder=3; glassGroup.add(base);
+    base.renderOrder=3; G.add(base);
   }
   if(shape==="mug"){
-    var mh=part(new THREE.TorusGeometry(.52,.09,14,48,Math.PI),glassMat,1.12,1.65,0);
-    mh.rotation.z=-Math.PI/2; mh.renderOrder=4; glassGroup.add(mh);
+    var mh=part(new THREE.TorusGeometry(.52,.09,14,48,Math.PI),GM,1.12,1.65,0);
+    mh.rotation.z=-Math.PI/2; mh.renderOrder=4; G.add(mh);
   }
-  if(shape==="wine"||shape==="goblet"||shape==="trophy"){
-    var stemH=(shape==="trophy")?.62:.56;
-    var stem=part(new THREE.CylinderGeometry(.11,.15,stemH,32),glassMat,0,stemH/2+.08,0);
-    stem.renderOrder=4; glassGroup.add(stem);
-    var foot=part(new THREE.CylinderGeometry(.62,.68,.09,56),glassMat,0,.05,0);
-    foot.renderOrder=4; glassGroup.add(foot);
+  if(shape==="wine"||shape==="goblet"||shape==="trophy"||shape==="flute"){
+    var stemH=(shape==="trophy")?.62:(shape==="flute")?.6:.56;
+    var stem=part(new THREE.CylinderGeometry(.11,.15,stemH,32),GM,0,stemH/2+.08,0);
+    stem.renderOrder=4; G.add(stem);
+    var foot=part(new THREE.CylinderGeometry(.62,.68,.09,56),GM,0,.05,0);
+    foot.renderOrder=4; G.add(foot);
   }
   if(shape==="trophy"){
     [-1,1].forEach(function(sgn){
-      var th=part(new THREE.TorusGeometry(.42,.06,12,44,Math.PI),potAccentMat,sgn*1.18,2.15,0);
-      th.rotation.z=sgn>0?-Math.PI/2:Math.PI/2; glassGroup.add(th);
+      var th=part(new THREE.TorusGeometry(.42,.06,12,44,Math.PI),GA,sgn*1.18,2.15,0);
+      th.rotation.z=sgn>0?-Math.PI/2:Math.PI/2; G.add(th);
     });
   }
   if(shape==="goldfish"){
-    var gring=part(new THREE.TorusGeometry(.72,.07,12,56),potAccentMat,0,.14,0);
-    gring.rotation.x=Math.PI/2; glassGroup.add(gring);
+    var gring=part(new THREE.TorusGeometry(.72,.07,12,56),GA,0,.14,0);
+    gring.rotation.x=Math.PI/2; G.add(gring);
   }
   if(shape==="yunomi"){
-    var yfoot=part(new THREE.TorusGeometry(.6,.06,12,56),potAccentMat,0,.05,0);
-    yfoot.rotation.x=Math.PI/2; glassGroup.add(yfoot);
+    var yfoot=part(new THREE.TorusGeometry(.6,.06,12,56),GA,0,.05,0);
+    yfoot.rotation.x=Math.PI/2; G.add(yfoot);
     [2.55,2.38].forEach(function(y){
       var stripe=part(new THREE.TorusGeometry(.83+y*.1,.022,8,72),
         new THREE.MeshStandardMaterial({color:0xf4ead2,roughness:.35,envMapIntensity:.8}),0,y,0);
-      stripe.rotation.x=Math.PI/2; glassGroup.add(stripe);
+      stripe.rotation.x=Math.PI/2; G.add(stripe);
     });
   }
   if(shape==="testtube"){
     var wood=new THREE.MeshStandardMaterial({color:0x5a4030,roughness:.72,metalness:0,
       bumpMap:noiseTexture(true),bumpScale:.02,envMapIntensity:.5});
-    var sbase=part(new THREE.CylinderGeometry(.95,1.02,.12,48),wood,0,.06,0); glassGroup.add(sbase);
+    var sbase=part(new THREE.CylinderGeometry(.95,1.02,.12,48),wood,0,.06,0); G.add(sbase);
     [-.78,.78].forEach(function(x){
-      glassGroup.add(part(new THREE.CylinderGeometry(.055,.055,2.5,16),wood,x,1.35,0));
+      G.add(part(new THREE.CylinderGeometry(.055,.055,2.5,16),wood,x,1.35,0));
     });
     var sring=part(new THREE.TorusGeometry(.74,.045,10,56),wood,0,2.45,0);
-    sring.rotation.x=Math.PI/2; glassGroup.add(sring);
+    sring.rotation.x=Math.PI/2; G.add(sring);
     [.9,1.7,2.5].forEach(function(y){
       var tick2=part(new THREE.TorusGeometry(.605,.012,6,48),
         new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}),0,y,0);
-      tick2.rotation.x=Math.PI/2; glassGroup.add(tick2);
+      tick2.rotation.x=Math.PI/2; G.add(tick2);
     });
   }
   /* condensation droplets sized to silhouette */
   var dropMat=new THREE.MeshPhysicalMaterial({color:0xeaf7fd,transparent:true,opacity:.16,roughness:.02,clearcoat:1,envMapIntensity:2.2});
   for(var d=0;d<14;d++){
     var yy=rand(.6,2.85), frac=(yy-GLASS_BOTTOM)/GLASS_H;
-    var rr=glassInnerR(clamp(frac,0,1))+.13, ang=rand(-1.15,1.15);
+    var rr=glassInnerR(clamp(frac,0,1),shape)+.13, ang=rand(-1.15,1.15);
     var drop=part(new THREE.SphereGeometry(rand(.01,.022),10,10),dropMat,
       Math.sin(ang)*rr,yy,Math.cos(ang)*rr);
-    drop.scale.y=rand(1,1.8); drop.castShadow=false; glassGroup.add(drop);
+    drop.scale.y=rand(1,1.8); drop.castShadow=false; G.add(drop);
   }
 }
 
@@ -1031,37 +1226,63 @@ function initScene(){
   });
   requestAnimationFrame(tick);
 }
+var sharedNoiseTex=null;
+function potMaterials(skin,silhouette){
+  if(!sharedNoiseTex) sharedNoiseTex=noiseTexture(true);
+  var mat=new THREE.MeshPhysicalMaterial({color:silhouette?0x141b26:skin.color,
+    metalness:silhouette?.15:skin.metal,roughness:silhouette?.62:skin.rough,
+    clearcoat:silhouette?0:.55,clearcoatRoughness:.25,envMapIntensity:silhouette?.35:1.8,
+    transparent:true,opacity:silhouette?1:skin.op,
+    bumpMap:sharedNoiseTex,bumpScale:.014,roughnessMap:sharedNoiseTex});
+  if(!silhouette && skin.shape==="bottle" && !SOFT_GL){
+    mat.transmission=.92; mat.thickness=.4; mat.ior=1.5;
+  }
+  var accent=new THREE.MeshPhysicalMaterial({color:0x4a3423,metalness:.6,roughness:.42,
+    clearcoat:.4,envMapIntensity:1.3,bumpMap:sharedNoiseTex,bumpScale:.01});
+  accent.color.setHex(silhouette?0x0d1219:skin.color).multiplyScalar(silhouette?1:.42);
+  accent.metalness=silhouette?.1:Math.min(1,skin.metal+.1);
+  if(silhouette){ accent.roughness=.65; accent.envMapIntensity=.3; }
+  return {mat:mat,accent:accent};
+}
+function glassMaterial(skin,silhouette){
+  var mat=new THREE.MeshPhysicalMaterial({color:silhouette?0x141b26:skin.color,
+    metalness:silhouette?.1:skin.metal,roughness:silhouette?.62:skin.rough,
+    transparent:true,clearcoat:silhouette?0:1,clearcoatRoughness:.04,
+    envMapIntensity:silhouette?.35:1.85,specularIntensity:1.2,
+    side:THREE.DoubleSide,depthWrite:false});
+  if(silhouette){
+    mat.transmission=0; mat.opacity=1; mat.depthWrite=true;
+  }else if(skin.shape==="yunomi"||skin.shape==="masu"||skin.shape==="shell"){
+    mat.transmission=0; mat.opacity=1; mat.transparent=false; mat.clearcoat=.7; mat.depthWrite=true;
+    if(!sharedNoiseTex) sharedNoiseTex=noiseTexture(true);
+    mat.bumpMap=sharedNoiseTex; mat.bumpScale=skin.shape==="masu"?.02:.008;
+    if(skin.shape==="shell"){ mat.iridescence=.75; mat.iridescenceIOR=1.3; }
+  }else if(SOFT_GL){
+    mat.transmission=0; mat.opacity=skin.op;
+  }else{
+    mat.transmission=1; mat.thickness=.07; mat.ior=1.5; mat.opacity=.16;
+    mat.attenuationColor=new THREE.Color(skin.color);
+    mat.attenuationDistance=(skin.id==="glass-clear"||skin.id==="glass-beaker")?2.6:.34;
+  }
+  mat.flatShading=(skin.shape==="goblet"||skin.shape==="shell");
+  return mat;
+}
 function applySkins(){
   var pot=skinById(profile.equipPot), gl=skinById(profile.equipGlass);
-  if(potMat){
-    potMat.color.setHex(pot.color); potMat.metalness=pot.metal; potMat.roughness=pot.rough;
-    potMat.opacity=pot.op;
-    if(pot.shape==="bottle"&&!SOFT_GL){ potMat.transmission=.92; potMat.thickness=.4; potMat.ior=1.5; }
-    else potMat.transmission=0;
-    potMat.needsUpdate=true;
-    potAccentMat.color.setHex(pot.color).multiplyScalar(.42);
-    potAccentMat.metalness=Math.min(1,pot.metal+.1);
+  if(potGroup){
+    var pm=potMaterials(pot,false);
+    potMat=pm.mat; potAccentMat=pm.accent;
     buildPot(pot.shape||"kettle");
   }
-  if(glassMat){
-    glassMat.color.setHex(gl.color); glassMat.roughness=gl.rough; glassMat.metalness=gl.metal;
-    if(gl.shape==="yunomi"){
-      glassMat.transmission=0; glassMat.opacity=.98; glassMat.clearcoat=.7;
-      glassMat.bumpMap=noiseTexture(false); glassMat.bumpScale=.008;
-    }else if(SOFT_GL){
-      glassMat.transmission=0; glassMat.opacity=gl.op; glassMat.bumpMap=null;
-    }else{
-      glassMat.transmission=1; glassMat.opacity=.16; glassMat.bumpMap=null;
-      glassMat.attenuationColor=new THREE.Color(gl.color);
-      glassMat.attenuationDistance=(gl.id==="glass-clear")?2.6:.34;
-    }
-    glassMat.flatShading=(gl.shape==="goblet");
-    glassMat.needsUpdate=true;
-    buildGlass(gl.shape||"tumbler");
+  if(glassGroup){
+    glassMat=glassMaterial(gl,false);
+    var ga=potMaterials(pot,false).accent;
+    potAccentMat=ga;
+    buildGlass(gl.shape||"tumbler",glassGroup,glassMat,ga,true);
     updateWater(displayLevel);
   }
 }
-var GLASS_FLOOR={tumbler:.3,mug:.34,wine:.68,goldfish:.36,yunomi:.3,testtube:.42,goblet:.68,trophy:.78};
+var GLASS_FLOOR={tumbler:.3,mug:.34,wine:.68,goldfish:.36,yunomi:.3,testtube:.42,goblet:.68,trophy:.78,beaker:.3,masu:.36,flute:.72,shell:.68};
 function waterTopY(level){
   var fl=GLASS_FLOOR[curGlassShape]||GLASS_BOTTOM;
   return fl + (RIM_Y-fl)*clamp(level,0,500)/500;
@@ -1192,6 +1413,7 @@ function tick(now){
   camLook.z+=(cv2.look[2]-camLook.z)*Math.min(1,dt*3.2);
   camera.position.copy(camPos); camera.lookAt(camLook);
   renderer.render(scene,camera);
+  previewTick(dt);
 }
 function spawnSplash(n,y,spread,up){
   if(!splash) return;
@@ -1203,6 +1425,168 @@ function spawnSplash(n,y,spread,up){
     splashVel[i].set(Math.cos(a)*rand(.2,spread),rand(.6,up),Math.sin(a)*rand(.2,spread));
     placed++;
   }
+}
+
+/* ---------- real-3D skin preview (gacha / skin select) ---------- */
+var preview={ready:false,visible:false,container:null,skin:null,silhouette:false,
+  spin:.8,rotY:-.4,bobPhase:0,thumbCache:{}};
+function initPreview(){
+  if(preview.ready || !window.THREE) return preview.ready;
+  preview.scene=new THREE.Scene();
+  preview.camera=new THREE.PerspectiveCamera(36,1,.1,60);
+  preview.camera.position.set(0,.55,7.4);
+  preview.camera.lookAt(0,0,0);
+  preview.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  preview.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  preview.renderer.setClearColor(0x000000,0);
+  if(THREE.SRGBColorSpace!==undefined) preview.renderer.outputColorSpace=THREE.SRGBColorSpace;
+  preview.renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  preview.renderer.toneMappingExposure=1.18;
+  preview.scene.environment=envTexture();
+  preview.scene.add(new THREE.HemisphereLight(0x9fc4dc,0x141e28,.55));
+  var pkey=new THREE.DirectionalLight(0xfff2df,2.4); pkey.position.set(4,6,6); preview.scene.add(pkey);
+  var prim=new THREE.PointLight(0x9a5cf0,26,20,1.8); prim.position.set(-4.5,3,-2); preview.scene.add(prim);
+  var pfill=new THREE.PointLight(0xffe2b8,10,16,1.8); pfill.position.set(-3,1.5,5); preview.scene.add(pfill);
+  preview.glow=new THREE.PointLight(0x57c8f2,0,14,1.6); preview.glow.position.set(0,.4,2.6);
+  preview.scene.add(preview.glow);
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(2.15,56),
+    new THREE.MeshStandardMaterial({color:0x232848,roughness:.35,metalness:.3,envMapIntensity:1}));
+  disc.rotation.x=-Math.PI/2; disc.position.y=-1.62; preview.scene.add(disc);
+  preview.ring=new THREE.Mesh(new THREE.RingGeometry(1.78,1.86,64),
+    new THREE.MeshBasicMaterial({color:0x57c8f2,transparent:true,opacity:.65,side:THREE.DoubleSide}));
+  preview.ring.rotation.x=-Math.PI/2; preview.ring.position.y=-1.6; preview.scene.add(preview.ring);
+  preview.holder=new THREE.Group(); preview.scene.add(preview.holder);
+  preview.group=new THREE.Group(); preview.holder.add(preview.group);
+  preview.ready=true;
+  return true;
+}
+function disposePreviewGroup(){
+  if(!preview.group) return;
+  preview.group.traverse(function(o){
+    if(o.geometry) o.geometry.dispose();
+    if(o.material && o.material!==sharedNoiseTex){
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+        if(m.bumpMap && m.bumpMap!==sharedNoiseTex) m.bumpMap.dispose();
+        m.dispose();
+      });
+    }
+  });
+  while(preview.group.children.length) preview.group.remove(preview.group.children[0]);
+}
+function previewWater(skin){
+  var shape=skin.shape, fl=(typeof GLASS_FLOOR!=="undefined"&&GLASS_FLOOR[shape])||.3;
+  var frac=.62, topY=fl+(3.0-fl)*frac;
+  var wmat=new THREE.MeshPhysicalMaterial({color:SOFT_GL?0x4f9fc9:0xcfeaf5,roughness:.03,
+    transmission:SOFT_GL?0:.95,thickness:.6,ior:1.33,transparent:true,opacity:SOFT_GL?.5:.92,
+    attenuationColor:new THREE.Color(0x5fb2d4),attenuationDistance:.8,clearcoat:.9,envMapIntensity:1.2});
+  var water;
+  if(shape==="masu"){
+    water=new THREE.Mesh(new THREE.BoxGeometry(1.78,topY-fl,1.78),wmat);
+    water.position.y=fl+(topY-fl)/2;
+  }else{
+    var pts=[new THREE.Vector2(0,fl)];
+    for(var i=0;i<=8;i++){
+      var f=frac*i/8;
+      pts.push(new THREE.Vector2(Math.max(.02,glassInnerR(f,shape)*.96),fl+(3.0-fl)*f));
+    }
+    pts.push(new THREE.Vector2(0,topY));
+    water=new THREE.Mesh(new THREE.LatheGeometry(pts,56),wmat);
+  }
+  water.renderOrder=2;
+  var surf=new THREE.Mesh(new THREE.CircleGeometry(glassInnerR(frac,shape)*.96,56),
+    new THREE.MeshPhysicalMaterial({color:0xd8f2fc,roughness:.02,transparent:true,opacity:.75,
+      clearcoat:1,envMapIntensity:2,depthWrite:false,side:THREE.DoubleSide}));
+  surf.rotation.x=-Math.PI/2; surf.position.y=topY+.01; surf.renderOrder=3;
+  if(shape==="masu") surf.scale.set(1.02,1.02,1);
+  preview.group.add(water); preview.group.add(surf);
+}
+function showPreviewSkin(skin,opts){
+  opts=opts||{};
+  if(!initPreview()) return;
+  preview.skin=skin; preview.silhouette=!!opts.silhouette;
+  preview.spin=opts.spin!=null?opts.spin:.8;
+  if(opts.resetRot!==false) preview.rotY=-.45;
+  disposePreviewGroup();
+  preview.group.position.set(0,0,0); preview.group.scale.set(1,1,1); preview.group.rotation.set(0,0,0);
+  if(skin.type==="pot"){
+    var pm=potMaterials(skin,preview.silhouette);
+    buildPot(skin.shape,preview.group,pm.mat,pm.accent);
+    preview.group.position.set(-1.42,-.28,0);
+    preview.group.scale.set(1.12,1.12,1.12);
+  }else{
+    var gm=glassMaterial(skin,preview.silhouette);
+    var ga=potMaterials(skin,preview.silhouette).accent;
+    buildGlass(skin.shape,preview.group,gm,ga,false);
+    if(!preview.silhouette) previewWater(skin);
+    preview.group.position.set(0,-1.52,0);
+    preview.group.scale.set(.96,.96,.96);
+  }
+  var rarCol={N:0x57c8f2,R:0x6fc7f5,SR:0x9a5cf0,SSR:0xf0c75e}[skin.rar]||0x57c8f2;
+  preview.ring.material.color.setHex(rarCol);
+  preview.glow.color.setHex(rarCol);
+  preview.glow.intensity=opts.glow!=null?opts.glow:(skin.rar==="SSR"?16:skin.rar==="SR"?10:5);
+  preview.holder.rotation.y=preview.rotY;
+  renderPreview(0);
+}
+function attachPreview(container){
+  if(!initPreview() || !container) return;
+  preview.container=container;
+  if(preview.renderer.domElement.parentNode!==container)
+    container.appendChild(preview.renderer.domElement);
+  preview.visible=true;
+  fitPreview();
+}
+function detachPreview(){
+  preview.visible=false; preview.container=null;
+}
+function fitPreview(){
+  if(!preview.ready || !preview.container) return;
+  var w=preview.container.clientWidth||320, h=preview.container.clientHeight||280;
+  var pr=Math.min(devicePixelRatio||1,2);
+  if(preview._w!==w || preview._h!==h){
+    preview._w=w; preview._h=h;
+    preview.renderer.setPixelRatio(pr);
+    preview.renderer.setSize(w,h,false);
+    preview.camera.aspect=w/h; preview.camera.updateProjectionMatrix();
+  }
+}
+function renderPreview(dt){
+  if(!preview.ready) return;
+  preview.rotY+=dt*preview.spin;
+  preview.holder.rotation.y=preview.rotY;
+  preview.holder.position.y=Math.sin(clockT*1.6)*.045;
+  preview.ring.material.opacity=.5+Math.sin(clockT*2.4)*.18;
+  preview.renderer.render(preview.scene,preview.camera);
+}
+function previewTick(dt){
+  if(!preview.visible || !preview.container) return;
+  if(!preview.container.offsetParent && preview.container.clientWidth===0) return;
+  fitPreview();
+  renderPreview(dt);
+}
+function skinThumb(skin){
+  if(preview.thumbCache[skin.id]) return preview.thumbCache[skin.id];
+  if(!initPreview()) return "";
+  var keepSkin=preview.skin, keepSil=preview.silhouette, keepSpin=preview.spin, keepRot=preview.rotY;
+  preview.renderer.setPixelRatio(1);
+  preview.renderer.setSize(300,240,false);
+  preview._w=0; preview._h=0;
+  preview.camera.aspect=300/240; preview.camera.updateProjectionMatrix();
+  preview.camera.position.set(0,.45,5.1); preview.camera.lookAt(0,-.1,0);
+  showPreviewSkin(skin,{silhouette:false,spin:0,glow:6});
+  preview.rotY=-.5; preview.holder.rotation.y=-.5; preview.holder.position.y=0;
+  preview.renderer.render(preview.scene,preview.camera);
+  var url="";
+  try{ url=preview.renderer.domElement.toDataURL("image/png"); }catch(e){}
+  preview.thumbCache[skin.id]=url;
+  preview.camera.position.set(0,.55,7.4); preview.camera.lookAt(0,0,0);
+  if(keepSkin) showPreviewSkin(keepSkin,{silhouette:keepSil,spin:keepSpin,resetRot:false});
+  preview.rotY=keepRot;
+  fitPreview();
+  return url;
+}
+function ensureThumbs(type){
+  SKINS.filter(function(s){return s.type===type;}).forEach(function(s){ skinThumb(s); });
 }
 
 /* pour animation */
@@ -1686,7 +2070,7 @@ function finishBattle(winner){
 }
 
 /* ---------- charge input ---------- */
-var charging=false, chargeFloat=0, chargeAmount=0, chargeStart=0, chargeRaf=null, lastTickUnit=0;
+var charging=false, chargeFloat=0, chargeAmount=0, chargeStart=0, chargeRaf=null, lastTickUnit=0, chargeCapped=false;
 function setAmount(a){
   chargeAmount=a;
   $("amountNum").textContent=a;
@@ -1712,16 +2096,30 @@ function myTurnNow(){
   return battle && !battle.over && !battle.busy && currentPlayer().me && currentPlayer().alive;
 }
 function chargeStep(now){
-  if(!charging) return;
+  if(!charging || chargeCapped) return;
   var dt=Math.min((now-chargeStart)/1000,.05); chargeStart=now;
   var rate=17+chargeFloat*.5;
   chargeFloat=Math.min(50,chargeFloat+rate*dt);
   var unit=unitOf(profile.level);
-  var a=Math.max(unit,Math.floor(chargeFloat/unit)*unit);
+  var a=chargeFloat>=50?50:Math.max(unit,Math.floor(chargeFloat/unit)*unit);
   if(a!==chargeAmount){
     setAmount(a);
-    if(a-lastTickUnit>=50){ lastTickUnit=a; vibrate(12); }
     tone(500+a*2.2,0,.05,"sine",.03);
+  }
+  if(chargeFloat>=50){
+    /* 50ml到達: 水流・水滴・音をその場で止め、容器を戻す。押し続けても再開しない */
+    chargeCapped=true;
+    setAmount(50);
+    pouring=false; pourSound(false);
+    potTiltTarget=0;
+    var hb=$("holdBtn");
+    hb.classList.remove("charging"); hb.classList.add("maxed");
+    hb.textContent="50ml MAX！離して注ぐ";
+    $("riskText").textContent="最大50mlに到達（注ぎは止まった）";
+    $("riskText").className="risk";
+    tone(880,0,.14,"sine",.1); tone(1174,.1,.2,"sine",.1);
+    vibrate([35,40,70]);
+    return;
   }
   potTiltTarget=.1+clamp(a/50,0,1)*.3;
   chargeRaf=requestAnimationFrame(chargeStep);
@@ -1730,7 +2128,7 @@ function startCharge(e){
   if(e) e.preventDefault();
   audio();
   if(!myTurnNow() || charging) return;
-  charging=true; pouring=true; pourSound(true); chargeFloat=unitOf(profile.level); lastTickUnit=0;
+  charging=true; chargeCapped=false; pouring=true; pourSound(true); chargeFloat=unitOf(profile.level); lastTickUnit=0;
   chargeStart=performance.now();
   $("holdBtn").classList.add("charging");
   $("holdBtn").textContent="離して注ぐ！";
@@ -1739,9 +2137,9 @@ function startCharge(e){
 }
 function endCharge(){
   if(!charging) return;
-  charging=false; pouring=false; pourSound(false);
+  charging=false; chargeCapped=false; pouring=false; pourSound(false);
   cancelAnimationFrame(chargeRaf);
-  $("holdBtn").classList.remove("charging");
+  $("holdBtn").classList.remove("charging"); $("holdBtn").classList.remove("maxed");
   $("holdBtn").textContent="長押しで注ぐ量をためる";
   potTiltTarget=0;
   var amount=chargeAmount;
@@ -1770,41 +2168,68 @@ function humanPour(amount){
 }
 
 /* ---------- gacha / skins UI ---------- */
-var skinTab="pot";
+var skinTab="pot", selectedSkinId=null;
+function equippedId(type){ return type==="pot"?profile.equipPot:profile.equipGlass; }
+function selectSkin(s,announce){
+  selectedSkinId=s.id;
+  var owned=profile.owned.includes(s.id);
+  var equipped=equippedId(s.type)===s.id;
+  attachPreview($("skinPreview"));
+  showPreviewSkin(s,{silhouette:!owned,spin:.85,glow:owned?undefined:3});
+  $("pvRar").textContent=s.rar; $("pvRar").className="rar "+s.rar;
+  $("pvName").textContent=owned?s.name:"？？？";
+  $("pvDesc").textContent=owned?s.desc:"未所持（ガチャで入手）・シルエット表示中";
+  var btn=$("pvEquipBtn");
+  btn.disabled=!owned||equipped;
+  btn.textContent=equipped?"装備中":owned?"装備する":"未所持";
+  document.querySelectorAll("[data-skin]").forEach(function(b){
+    b.classList.toggle("selected",b.dataset.skin===s.id);
+  });
+  if(announce) tone(owned?740:220,0,.12,owned?"sine":"square",.05);
+}
 function renderSkins(){
   $("tabPot").classList.toggle("sel",skinTab==="pot");
   $("tabGlass").classList.toggle("sel",skinTab==="glass");
-  $("skinGrid").innerHTML=SKINS.filter(function(s){return s.type===skinTab;}).map(function(s){
+  ensureThumbs(skinTab);
+  var list=SKINS.filter(function(s){return s.type===skinTab;});
+  if(!selectedSkinId || skinById(selectedSkinId).type!==skinTab)
+    selectedSkinId=equippedId(skinTab);
+  $("skinGrid").innerHTML=list.map(function(s){
     var owned=profile.owned.includes(s.id);
-    var equipped=(skinTab==="pot"?profile.equipPot:profile.equipGlass)===s.id;
-    return '<button class="skincard'+(equipped?" equipped":"")+(owned?"":" locked")+'" data-skin="'+s.id+'">'+
-      '<div class="icon">'+skinIcon(s)+'</div>'+
-      '<span class="rar '+s.rar+'">'+s.rar+'</span> <b style="display:inline">'+s.name+'</b>'+
-      '<small>'+s.desc+'</small>'+
-      (equipped?'<span class="eqtag">装備中</span>':owned?'<span class="eqtag">タップで装備</span>':
-        '<small>未所持（ガチャで入手）</small>')+'</button>';
+    var equipped=equippedId(skinTab)===s.id;
+    var thumb=preview.thumbCache[s.id]||"";
+    return '<button class="skincard'+(equipped?" equipped":"")+(owned?"":" locked")+
+      (selectedSkinId===s.id?" selected":"")+'" data-skin="'+s.id+'">'+
+      '<div class="icon">'+(thumb?'<img alt="" src="'+thumb+'">':'')+'</div>'+
+      '<span class="rar '+s.rar+'">'+s.rar+'</span> <b style="display:inline">'+(owned?s.name:"？？？")+'</b>'+
+      '<small>'+(owned?s.desc:"未所持（ガチャで入手）")+'</small>'+
+      (equipped?'<span class="eqtag">装備中</span>':owned?'<span class="eqtag">タップで実物プレビュー</span>':
+        '<small>シルエットでプレビュー</small>')+'</button>';
   }).join("");
   document.querySelectorAll("[data-skin]").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      var s=skinById(btn.dataset.skin);
-      if(!profile.owned.includes(s.id)){
-        /* locked: silhouette preview in 3D */
-        if(s.type==="pot"){ buildPot(s.shape); potMat.color.setHex(0x1a2129); potMat.metalness=.2; potMat.roughness=.6; }
-        else{ buildGlass(s.shape); glassMat.transmission=0; glassMat.opacity=.55; glassMat.color.setHex(0x1a2129); updateWater(displayLevel); }
-        tone(220,0,.15,"square",.05); return;
-      }
-      if(s.type==="pot") profile.equipPot=s.id; else profile.equipGlass=s.id;
-      save(); applySkins(); renderSkins(); refreshHome();
-      tone(880,0,.15,"sine",.08); vibrate(20);
-    });
+    btn.addEventListener("click",function(){ selectSkin(skinById(btn.dataset.skin),true); });
   });
+  selectSkin(skinById(selectedSkinId),false);
 }
 var gachaBusy=false, gachaSkip=null;
+function gachaStageInfo(html){
+  var old=$("gachaInfo");
+  if(old) old.innerHTML=html;
+}
+function showGachaIdle(){
+  var gr=$("gachaResult");
+  gr.className="gachastage";
+  gr.innerHTML='<div class="preview3d" id="gachaPreview"></div>'+
+    '<div class="gachainfo" id="gachaInfo"><div class="gachamsg">実物スキンが現れる</div>'+
+    '<div class="sub">注ぐ容器とグラスのスキンが当たる／重複したらコイン還元</div></div>';
+  attachPreview($("gachaPreview"));
+  showPreviewSkin(skinById(profile.equipPot),{spin:.8});
+}
 function pullGacha(){
   audio();
   if(gachaBusy){ if(gachaSkip) gachaSkip(); return; }
   if(profile.coins<100){
-    $("gachaResult").innerHTML='<div><div class="big">コイン不足</div><div class="sub">対戦でコインを稼ごう</div></div>';
+    gachaStageInfo('<div class="big">コイン不足</div><div class="sub">対戦でコインを稼ごう</div>');
     tone(220,0,.2,"square",.06); return;
   }
   profile.coins-=100;
@@ -1821,27 +2246,31 @@ function pullGacha(){
   gachaBusy=true;
   $("pullBtn").textContent="スキップ";
   var gr=$("gachaResult");
-  gr.className="gachastage";
-  var orbCls=rar==="SSR"?"orb ssr shake":rar==="SR"?"orb sr shake":"orb shake";
-  gr.innerHTML='<div class="rays"></div><div class="flash"></div><div>'+
-    '<div class="'+orbCls+'" id="gachaOrb"></div>'+
-    '<div class="gachamsg" id="gachaMsg">オーブが震えている…</div></div>'+
+  gr.className="gachastage charging rar-"+rar;
+  gr.innerHTML='<div class="rays"></div><div class="flash"></div>'+
+    '<div class="preview3d" id="gachaPreview"></div>'+
+    '<div class="gachainfo" id="gachaInfo"><div class="gachamsg" id="gachaMsg">何か現れる…</div></div>'+
     '<button class="skipbtn" id="gachaSkipBtn">スキップ</button>';
+  /* 実物3Dをシルエットで高速回転させながら溜める */
+  attachPreview($("gachaPreview"));
+  showPreviewSkin(got,{silhouette:true,spin:5.5,glow:rar==="SSR"?22:rar==="SR"?15:8});
   noiseBurst(.5,900,.12); vibrate([30,40,30]);
   var timers=[];
   function later(ms,fn){ timers.push(setTimeout(fn,ms)); }
   var dur={N:1100,R:1500,SR:2100,SSR:2900}[rar];
-  if(rar==="SR"||rar==="SSR"){
-    later(dur*.45,function(){
-      var m=$("gachaMsg"); if(m) m.textContent=rar==="SSR"?"金色に光ってる…！":"紫に光ってる…！";
-      tone(1046,0,.35,"sine",.1); vibrate(60);
-    });
-  }
-  if(rar==="SSR") later(dur*.72,function(){
+  later(dur*.4,function(){
+    preview.spin=8;
+    var m=$("gachaMsg");
+    if(m) m.textContent=rar==="SSR"?"金色の光…！":rar==="SR"?"紫の光…！":"光が強くなる…";
+    tone(1046,0,.35,"sine",.1); vibrate(60);
+  });
+  if(rar==="SSR"||rar==="SR") later(dur*.72,function(){
+    preview.spin=11;
     var m=$("gachaMsg"); if(m) m.textContent="これは…！？";
     tone(1318,0,.4,"sine",.12); noiseBurst(.4,1600,.14);
   });
   function reveal(){
+    if(!gachaBusy) return;
     timers.forEach(clearTimeout);
     gachaBusy=false; gachaSkip=null;
     $("pullBtn").textContent="1回引く（100コイン）";
@@ -1850,22 +2279,25 @@ function pullGacha(){
     else if(rar==="R"){ tone(720,0,.22,"sine",.09); tone(960,.12,.28,"sine",.09); }
     else tone(660,0,.2,"sine",.08);
     noiseBurst(.45,1200,.16);
-    gr.className="gachastage burst";
+    gr.className="gachastage burst rar-"+rar;
     var particles="";
     var cols={N:"#bdeffb",R:"#6fc7f5",SR:"#c99bf5",SSR:"#f0c75e"}[rar];
-    for(var i=0;i<26;i++){
-      var ang=Math.random()*Math.PI*2, dist=90+Math.random()*130;
+    for(var i=0;i<30;i++){
+      var ang=Math.random()*Math.PI*2, dist=90+Math.random()*140;
       particles+='<span class="particle" style="left:50%;top:42%;background:'+cols+
         ';--dx:'+Math.round(Math.cos(ang)*dist)+'px;--dy:'+Math.round(Math.sin(ang)*dist-40)+'px"></span>';
     }
     gr.innerHTML='<div class="rays"></div><div class="flash"></div>'+particles+
-      '<div class="pop"><div class="icon">'+skinIcon(got)+'</div>'+
+      '<div class="preview3d" id="gachaPreview"></div>'+
+      '<div class="gachainfo pop" id="gachaInfo">'+
       '<div class="rar '+got.rar+'" style="font-size:17px;letter-spacing:.3em">'+got.rar+'</div>'+
       '<div class="big">'+got.name+'</div>'+
       '<div class="sub">'+(got.type==="pot"?"注ぐ容器":"グラス")+" ・ "+got.desc+
       (dup?"<br>重複のため "+refund+"コイン還元":"<br>NEW！スキン一覧から装備できる")+"</div></div>";
-    if(got.type==="pot") buildPot(got.shape); else { buildGlass(got.shape); updateWater(displayLevel); }
-    renderSkins(); refreshHome();
+    /* シルエットが実物の色・質感で現れてゆっくり回る */
+    attachPreview($("gachaPreview"));
+    showPreviewSkin(got,{silhouette:false,spin:.9,glow:rar==="SSR"?22:rar==="SR"?14:7});
+    refreshHome();
   }
   gachaSkip=reveal;
   var sb=$("gachaSkipBtn");
@@ -1958,22 +2390,31 @@ addEventListener("keyup",function(e){
 });
 $("gachaBtn").addEventListener("click",function(){ previewSpin=true;
   audio(); $("gachaCoins").textContent=profile.coins; $("ov-gacha").classList.add("on");
+  if(!gachaBusy) showGachaIdle();
 });
 $("skinBtn").addEventListener("click",function(){
-  audio(); renderSkins(); $("ov-skins").classList.add("on"); previewSpin=true;
+  audio(); $("ov-skins").classList.add("on"); previewSpin=true; renderSkins();
+});
+$("pvEquipBtn").addEventListener("click",function(){
+  var s2=skinById(selectedSkinId);
+  if(!profile.owned.includes(s2.id)) return;
+  if(s2.type==="pot") profile.equipPot=s2.id; else profile.equipGlass=s2.id;
+  save(); applySkins(); renderSkins(); refreshHome();
+  tone(880,0,.15,"sine",.08); vibrate(20);
 });
 $("howBtn").addEventListener("click",function(){ audio(); $("ov-how").classList.add("on"); });
 $("pullBtn").addEventListener("click",pullGacha);
 $("tabPot").addEventListener("click",function(){ skinTab="pot"; renderSkins(); });
 $("tabGlass").addEventListener("click",function(){ skinTab="glass"; renderSkins(); });
+function closeOverlay(id){
+  $(id).classList.remove("on");
+  previewSpin=false; detachPreview(); applySkins();
+}
 document.querySelectorAll("[data-close]").forEach(function(b){
-  b.addEventListener("click",function(){
-    $(b.dataset.close).classList.remove("on");
-    previewSpin=false; applySkins();
-  });
+  b.addEventListener("click",function(){ closeOverlay(b.dataset.close); });
 });
 document.querySelectorAll(".overlay").forEach(function(ov){
-  ov.addEventListener("click",function(e){ if(e.target===ov) ov.classList.remove("on"); });
+  ov.addEventListener("click",function(e){ if(e.target===ov) closeOverlay(ov.id); });
 });
 
 try{ if(window.THREE) initScene();
@@ -2006,15 +2447,24 @@ try{
     $("standings").innerHTML='<div><span class="pos">1位</span><span class="who">あなた</span><span class="rr">ブロンズ 1016</span></div><div><span class="pos">2位</span><span class="who">CPU・ミドリ</span><span class="rr">ブロンズ 994</span></div>';
     $("rewardCoins").textContent="+80"; $("rewardExp").textContent="+35"; $("rewardUnit").textContent="10ml";
   }
-  if(scr==="gacha"){ showScreen("scr-home"); $("ov-gacha").classList.add("on"); previewSpin=true;
-    var got=skinById(qp.get("got")||"pot-gold");
-    var gr2=$("gachaResult"); gr2.className="gachastage burst";
-    gr2.innerHTML='<div class="rays"></div><div class="pop"><div class="icon">'+skinIcon(got)+'</div>'+
-      '<div class="rar '+got.rar+'" style="font-size:15px">'+got.rar+'</div><div class="big">'+got.name+'</div>'+
-      '<div class="sub">'+got.desc+'</div></div>';
+  if(qp.get("own")==="all") profile.owned=SKINS.map(function(x){return x.id;});
+  if(scr==="gacha"||scr==="gachacharge"){ showScreen("scr-home"); $("ov-gacha").classList.add("on"); previewSpin=true;
+    var got=skinById(qp.get("got")||"pot-champagne");
+    var gr2=$("gachaResult");
+    var chargingFx=scr==="gachacharge";
+    gr2.className="gachastage "+(chargingFx?"charging":"burst")+" rar-"+got.rar;
+    gr2.innerHTML='<div class="rays"></div><div class="flash"></div>'+
+      '<div class="preview3d" id="gachaPreview"></div>'+
+      '<div class="gachainfo" id="gachaInfo">'+(chargingFx?
+        '<div class="gachamsg">これは…！？</div>':
+        '<div class="rar '+got.rar+'" style="font-size:17px;letter-spacing:.3em">'+got.rar+'</div>'+
+        '<div class="big">'+got.name+'</div><div class="sub">'+got.desc+'</div>')+'</div>';
+    attachPreview($("gachaPreview"));
+    showPreviewSkin(got,{silhouette:chargingFx,spin:chargingFx?6:.9,glow:22});
   }
-  if(scr==="skins"){ showScreen("scr-home"); skinTab=qp.get("tab")==="glass"?"glass":"pot"; renderSkins();
-    $("ov-skins").classList.add("on"); previewSpin=true; }
+  if(scr==="skins"){ showScreen("scr-home"); skinTab=qp.get("tab")==="glass"?"glass":"pot";
+    if(qp.get("skin")) selectedSkinId=qp.get("skin");
+    $("ov-skins").classList.add("on"); previewSpin=true; renderSkins(); }
   if(scr==="match"){ showScreen("scr-match"); }
   if(scr==="home"){ goHome(); }
   if(scr==="title"){ showScreen("scr-title"); }
@@ -2023,9 +2473,17 @@ try{
     $("levelMl").textContent=Math.round(targetLevel); $("turnMsg").textContent="あなたの番";
     setAmount(50);
   }
+  if(scr==="chargecap"){ showScreen("scr-battle"); pouring=false; potTiltTarget=0; potTilt=0;
+    targetLevel=targetLevel||320; updateWater(targetLevel);
+    $("playerCards").innerHTML='<div class="pcard turn"><div class="nm">あなた</div><div class="rt">ブロンズ 1000</div><div class="st">あなたの番</div></div><div class="pcard"><div class="nm">CPU・ミドリ</div><div class="rt">ブロンズ 1010</div><div class="st">待機中</div></div>';
+    $("levelMl").textContent=Math.round(targetLevel); $("turnMsg").textContent="あなたの番";
+    battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:targetLevel,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
+    setAmount(50);
+    var hb2=$("holdBtn"); hb2.classList.add("maxed"); hb2.textContent="50ml MAX！離して注ぐ";
+    $("riskText").textContent="最大50mlに到達（注ぎは止まった）"; $("riskText").className="risk";
+  }
 }catch(e){} }catch(e){ waterMesh=null; }
 refreshHome();
-renderSkins();
 </script>
 </body>
 </html>
