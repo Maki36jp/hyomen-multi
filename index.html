@@ -24,12 +24,14 @@
   body{
     font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
     color:var(--ink);min-height:100dvh;overflow-x:hidden;font-weight:600;
+    /* 正月仕様: 夜明け前の紺に初日の出の暖かい光 */
     background:
-      radial-gradient(70% 42% at 18% 8%,rgba(147,82,230,.34) 0%,transparent 62%),
-      radial-gradient(75% 45% at 86% 16%,rgba(32,178,214,.30) 0%,transparent 64%),
-      radial-gradient(90% 55% at 50% 34%,rgba(87,200,242,.16) 0%,transparent 60%),
-      radial-gradient(60% 34% at 50% 96%,rgba(232,193,90,.13) 0%,transparent 65%),
-      radial-gradient(130% 80% at 50% 12%,#33455e 0%,#1d2c42 42%,#101c2e 74%,#070d18 100%);
+      radial-gradient(58% 34% at 50% 58%,rgba(255,166,88,.34) 0%,rgba(240,111,90,.16) 42%,transparent 70%),
+      radial-gradient(80% 40% at 50% 78%,rgba(232,193,90,.20) 0%,transparent 65%),
+      radial-gradient(55% 30% at 8% 4%,rgba(214,69,65,.20) 0%,transparent 62%),
+      radial-gradient(55% 30% at 92% 4%,rgba(147,82,230,.22) 0%,transparent 62%),
+      radial-gradient(90% 55% at 50% 30%,rgba(87,200,242,.13) 0%,transparent 60%),
+      linear-gradient(180deg,#0a1226 0%,#16233f 34%,#2c3350 58%,#4a3a4a 78%,#1a1626 100%);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   #scene{position:fixed;inset:0;z-index:0}
@@ -278,6 +280,15 @@
   /* title screen */
   #scr-title{align-items:center;justify-content:flex-end;text-align:center;cursor:pointer;padding-bottom:7dvh}
   .titlelogo{margin-bottom:2dvh;pointer-events:none}
+  .newyear-badge{display:inline-block;margin-bottom:10px;padding:5px 16px;border-radius:99px;
+    font-size:13px;font-weight:900;letter-spacing:.42em;text-indent:.42em;color:#ffe9b8;
+    background:linear-gradient(180deg,rgba(160,38,38,.72),rgba(110,22,28,.72));
+    border:1px solid rgba(240,199,94,.75);
+    box-shadow:0 0 18px rgba(240,160,60,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+  .newyear-home{align-self:center;margin-bottom:10px;padding:4px 14px;border-radius:99px;
+    font-size:12px;font-weight:900;letter-spacing:.38em;text-indent:.38em;color:#ffe9b8;
+    background:linear-gradient(180deg,rgba(160,38,38,.66),rgba(110,22,28,.66));
+    border:1px solid rgba(240,199,94,.65);box-shadow:0 0 14px rgba(240,160,60,.3)}
   .titlelogo .sub-logo{font-size:15px;font-weight:900;letter-spacing:.55em;color:#bfe6ff;
     text-shadow:0 0 18px rgba(87,200,242,.8);margin-bottom:6px}
   .titlelogo h1{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;font-size:clamp(44px,13vw,68px);
@@ -411,6 +422,7 @@
   <!-- TITLE -->
   <section class="screen on" id="scr-title">
     <div class="titlelogo">
+      <div class="newyear-badge">謹賀新年</div>
       <div class="sub-logo">HYOMEN CHORYOKU</div>
       <h1>表面張力<br><span class="gold">マルチ対戦</span></h1>
       <div class="tag">1v1〜5人 ・ 溢れさせたら負け</div>
@@ -421,6 +433,7 @@
 
   <!-- HOME -->
   <section class="screen" id="scr-home">
+    <div class="newyear-home">謹賀新年</div>
     <div class="panel profile">
       <div class="rankbadge" id="rankBadge"><div class="gem"></div><span id="rankLetter">B</span></div>
       <div class="pinfo">
@@ -690,7 +703,7 @@ function vibrate(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(e
 /* ---------- three.js scene ---------- */
 var scene, camera, renderer, glassMat, waterMat, surfaceMat, potMat, potAccentMat, potGroup, glassGroup, streamMesh, streamCore, streamDrops,
     waterMesh, surfaceMesh, domeMesh, ripple1, ripple2, puddleMesh, decorMat, decorGroup,
-    bubbles=[], splash, splashVel=[], dustMesh, displayLevel=0, targetLevel=0, pouring=false,
+    bubbles=[], splash, splashVel=[], dustMesh, snowMesh, newYearGroup, displayLevel=0, targetLevel=0, pouring=false,
     potTilt=0, potTiltTarget=0, overflowFx=0, clockT=0;
 var GLASS_BOTTOM=0.30, GLASS_H=2.68, RIM_Y=GLASS_BOTTOM+GLASS_H;
 var SOFT_GL=false, curGlassShape="tumbler", curWaterR=1.05;
@@ -1116,6 +1129,183 @@ function buildGlass(shape,group,mat,accent,mainScene){
   }
 }
 
+/* ---------- 正月背景: 初日の出・門松・鏡餅・梅・しめ縄・青海波・雪 ----------
+   主役（グラス/容器）の邪魔をしないよう、奥と左右端に品よく配置する */
+function nyStd(color,rough,metal){
+  return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?.6:rough,
+    metalness:metal||0,envMapIntensity:.7});
+}
+function nyMesh(geo,mat,x,y,z){
+  var m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0); return m;
+}
+function buildKadomatsu(side){
+  var g=new THREE.Group();
+  var pot=nyMesh(new THREE.CylinderGeometry(.44,.36,.72,24),nyStd(0x6b4a2f,.8),0,.36,0); g.add(pot);
+  var band=nyMesh(new THREE.CylinderGeometry(.45,.45,.14,24),nyStd(0xb03030,.55),0,.62,0); g.add(band);
+  var band2=nyMesh(new THREE.CylinderGeometry(.455,.455,.05,24),nyStd(0xf3ead8,.6),0,.52,0); g.add(band2);
+  var bambooMat=nyStd(0x558f4e,.45), nodeMat=nyStd(0x3c6b38,.5);
+  [[0,1.95,0],[ -.24,1.55,.08],[.24,1.3,-.06]].forEach(function(b){
+    var stalk=nyMesh(new THREE.CylinderGeometry(.105,.115,b[1],14),bambooMat,b[0],.66+b[1]/2,b[2]);
+    stalk.rotation.z=(b[0])*.35; g.add(stalk);
+    for(var n=1;n<=3;n++){
+      var node=nyMesh(new THREE.TorusGeometry(.11,.018,8,20),nodeMat,
+        b[0]-Math.sin(stalk.rotation.z)*(b[1]*n/3.4),.66+b[1]*n/3.4,b[2]);
+      node.rotation.x=Math.PI/2; g.add(node);
+    }
+    var cut=nyMesh(new THREE.CylinderGeometry(.1,.1,.03,14),nyStd(0xd9e6b8,.7),
+      b[0]-Math.sin(stalk.rotation.z)*b[1],.68+b[1],b[2]);
+    cut.rotation.z=stalk.rotation.z; g.add(cut);
+  });
+  var pineMat=nyStd(0x2e5d3a,.85);
+  for(var i=0;i<7;i++){
+    var a=i/7*Math.PI*2;
+    var cone=nyMesh(new THREE.ConeGeometry(.3,.85,10),pineMat,Math.cos(a)*.34,.95+((i*37)%3)*.22,Math.sin(a)*.3);
+    cone.rotation.z=Math.cos(a)*.85; cone.rotation.x=-Math.sin(a)*.6; g.add(cone);
+  }
+  var berryMat=nyStd(0xd63c34,.35);
+  for(var j=0;j<9;j++){
+    var ba=j*2.4;
+    g.add(nyMesh(new THREE.SphereGeometry(.045,10,10),berryMat,
+      Math.cos(ba)*.42,.85+((j*53)%4)*.18,Math.sin(ba)*.36+.12));
+  }
+  var fan=nyMesh(new THREE.ConeGeometry(.34,.7,4),nyStd(0xe8c15a,.35,.65),side*-.1,1.25,-.22);
+  fan.scale.z=.18; fan.rotation.z=side*.5; g.add(fan);
+  g.position.set(side*2.42,0,-1.75);
+  g.scale.set(.92,.92,.92);
+  return g;
+}
+function buildKagamiMochi(){
+  var g=new THREE.Group();
+  var stand=nyMesh(new THREE.BoxGeometry(.95,.1,.95),nyStd(0x8a5a33,.7),0,.32,0); g.add(stand);
+  [[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]].forEach(function(p){
+    g.add(nyMesh(new THREE.BoxGeometry(.09,.3,.09),nyStd(0x6f4525,.75),p[0],.15,p[1]));
+  });
+  var cloth=nyMesh(new THREE.BoxGeometry(1.02,.04,1.02),nyStd(0xb03030,.8),0,.39,0); g.add(cloth);
+  var mochiMat=new THREE.MeshPhysicalMaterial({color:0xf7f2e8,roughness:.32,clearcoat:.5,envMapIntensity:.9});
+  var lower=nyMesh(new THREE.SphereGeometry(.5,36,24),mochiMat,0,.66,0); lower.scale.y=.6; g.add(lower);
+  var upper=nyMesh(new THREE.SphereGeometry(.37,36,24),mochiMat,0,1.08,0); upper.scale.y=.62; g.add(upper);
+  var mikan=nyMesh(new THREE.SphereGeometry(.17,24,18),nyStd(0xf08a24,.42),0,1.42,0); g.add(mikan);
+  var leaf=nyMesh(new THREE.SphereGeometry(.13,14,10),nyStd(0x3c7a3e,.6),.1,1.56,0);
+  leaf.scale.set(1.25,.28,.6); leaf.rotation.z=-.5; g.add(leaf);
+  g.position.set(2.02,0,-.55);
+  g.scale.set(.8,.8,.8);
+  return g;
+}
+function buildUmeBranch(){
+  var g=new THREE.Group();
+  var bark=nyStd(0x4a3428,.9);
+  var main=nyMesh(new THREE.CylinderGeometry(.045,.085,3.4,10),bark,0,0,0);
+  main.rotation.z=1.15; g.add(main);
+  var sub=nyMesh(new THREE.CylinderGeometry(.03,.05,1.7,8),bark,.75,-.42,0);
+  sub.rotation.z=.72; g.add(sub);
+  var petalMat=nyStd(0xf2a7c3,.55), centerMat=nyStd(0xd64570,.5), budMat=nyStd(0xc23a5e,.5);
+  function flower(x,y,z,s){
+    var f=new THREE.Group();
+    for(var i=0;i<5;i++){
+      var a=i/5*Math.PI*2;
+      var p=nyMesh(new THREE.SphereGeometry(.075,12,10),petalMat,Math.cos(a)*.075,Math.sin(a)*.075,0);
+      p.scale.z=.45; f.add(p);
+    }
+    f.add(nyMesh(new THREE.SphereGeometry(.038,10,10),centerMat,0,0,.035));
+    f.position.set(x,y,z); f.scale.set(s,s,s); f.rotation.y=.35;
+    return f;
+  }
+  [[-1.35,.62,.1,1],[-.85,.4,.16,1.15],[-.3,.18,.1,.95],[.3,-.02,.18,1.2],[.85,-.24,.08,1],
+   [1.3,-.48,.14,.9],[.55,-.62,.2,1.05],[1.05,-.85,.1,.85],[-1.05,.78,-.05,.8],[.05,.34,-.02,.8]
+  ].forEach(function(p){ g.add(flower(p[0],p[1],p[2],p[3])); });
+  [[-1.55,.72],[.62,-.12],[1.5,-.6],[-.55,.55]].forEach(function(p){
+    g.add(nyMesh(new THREE.SphereGeometry(.055,10,10),budMat,p[0],p[1],.08));
+  });
+  g.position.set(-1.95,5.55,-1.6);
+  return g;
+}
+function buildShimenawa(){
+  var g=new THREE.Group();
+  var rope=nyMesh(new THREE.TorusGeometry(.92,.14,14,56),nyStd(0xc9a86a,.92),0,0,0); g.add(rope);
+  var rope2=nyMesh(new THREE.TorusGeometry(.92,.07,10,56),nyStd(0xb08d4f,.92),0,0,.1); g.add(rope2);
+  var paperMat=nyStd(0xf7f3e8,.75);
+  [-.55,0,.55].forEach(function(x){
+    for(var i=0;i<3;i++){
+      var shide=nyMesh(new THREE.BoxGeometry(.17,.3,.02),paperMat,x+(i%2?.07:-.07),-1.02-i*.27,.12);
+      shide.rotation.z=(i%2?-.42:.42); g.add(shide);
+    }
+  });
+  var mikan=nyMesh(new THREE.SphereGeometry(.2,24,18),nyStd(0xf08a24,.42),0,.98,.1); g.add(mikan);
+  var leaf=nyMesh(new THREE.SphereGeometry(.16,14,10),nyStd(0x3c7a3e,.6),.14,1.16,.1);
+  leaf.scale.set(1.3,.3,.6); leaf.rotation.z=-.45; g.add(leaf);
+  var ribbon=nyMesh(new THREE.TorusGeometry(.17,.045,10,28),nyStd(0xb03030,.55),0,-.92,.14); g.add(ribbon);
+  g.position.set(0,5.78,-2.9);
+  g.scale.set(.8,.8,.8);
+  return g;
+}
+function seigaihaTexture(){
+  var cv=document.createElement("canvas"); cv.width=512; cv.height=160;
+  var ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,512,160);
+  ctx.strokeStyle="rgba(240,199,94,.5)"; ctx.lineWidth=2;
+  var r=32;
+  for(var row=0;row<6;row++){
+    for(var col=-1;col<10;col++){
+      var cx=col*r*2+(row%2?r:0), cy=160-row*r*.62;
+      for(var k=3;k>=1;k--){
+        ctx.beginPath(); ctx.arc(cx,cy,r*k/3,Math.PI,0); ctx.stroke();
+      }
+    }
+  }
+  var tex=new THREE.CanvasTexture(cv);
+  tex.wrapS=THREE.RepeatWrapping; tex.repeat.x=2;
+  return tex;
+}
+function sunGlowTexture(){
+  var cv=document.createElement("canvas"); cv.width=cv.height=256;
+  var ctx=cv.getContext("2d");
+  var grad=ctx.createRadialGradient(128,128,8,128,128,128);
+  grad.addColorStop(0,"rgba(255,244,214,.95)");
+  grad.addColorStop(.28,"rgba(255,205,130,.75)");
+  grad.addColorStop(.55,"rgba(248,150,90,.34)");
+  grad.addColorStop(1,"rgba(240,110,90,0)");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,256,256);
+  return new THREE.CanvasTexture(cv);
+}
+function buildNewYearBackdrop(){
+  newYearGroup=new THREE.Group();
+  /* 初日の出: 主役の背後で光る太陽と山並み */
+  var glow=new THREE.Mesh(new THREE.PlaneGeometry(11,11),
+    new THREE.MeshBasicMaterial({map:sunGlowTexture(),transparent:true,depthWrite:false,fog:false}));
+  glow.position.set(0,2.7,-7.6); newYearGroup.add(glow);
+  var sun=new THREE.Mesh(new THREE.CircleGeometry(1.18,56),
+    new THREE.MeshBasicMaterial({color:0xffdfae,transparent:true,opacity:.96,fog:false}));
+  sun.position.set(0,2.7,-7.4); newYearGroup.add(sun);
+  var hillMat=new THREE.MeshBasicMaterial({color:0x1d2745,fog:false});
+  [[-3.6,-.75,6.4,1.7],[3.4,-.95,7.2,2.0],[0,-1.5,9,1.5]].forEach(function(h){
+    var hill=nyMesh(new THREE.SphereGeometry(1,40,20),hillMat,h[0],h[1],-6.6);
+    hill.scale.set(h[2],h[3],1); newYearGroup.add(hill);
+  });
+  /* 青海波の帯 */
+  var waves=new THREE.Mesh(new THREE.PlaneGeometry(17,3.4),
+    new THREE.MeshBasicMaterial({map:seigaihaTexture(),transparent:true,opacity:.34,depthWrite:false,fog:false}));
+  waves.position.set(0,.55,-6.9); newYearGroup.add(waves);
+  /* 門松（左右）・鏡餅・梅・しめ縄 */
+  newYearGroup.add(buildKadomatsu(-1));
+  newYearGroup.add(buildKadomatsu(1));
+  newYearGroup.add(buildKagamiMochi());
+  newYearGroup.add(buildUmeBranch());
+  newYearGroup.add(buildShimenawa());
+  scene.add(newYearGroup);
+  /* 雪 */
+  var SN2=240, spos2=new Float32Array(SN2*3), speeds=new Float32Array(SN2);
+  for(var i=0;i<SN2;i++){
+    spos2[i*3]=rand(-5.5,5.5); spos2[i*3+1]=rand(0,7.5); spos2[i*3+2]=rand(-3.5,2);
+    speeds[i]=rand(.32,.75);
+  }
+  var sGeo3=new THREE.BufferGeometry();
+  sGeo3.setAttribute("position",new THREE.BufferAttribute(spos2,3));
+  snowMesh=new THREE.Points(sGeo3,new THREE.PointsMaterial({color:0xffffff,size:.075,
+    transparent:true,opacity:.82,depthWrite:false}));
+  snowMesh.frustumCulled=false;
+  snowMesh.userData.speeds=speeds;
+  scene.add(snowMesh);
+}
 function initScene(){
   var holder=$("scene");
   scene=new THREE.Scene();
@@ -1153,6 +1343,7 @@ function initScene(){
   var rim=new THREE.PointLight(0x9a5cf0,34,22,1.8); rim.position.set(-4.5,3.8,-2.5); scene.add(rim);
   var fill=new THREE.PointLight(0xffe2b8,9,16,1.8); fill.position.set(-3.5,2.2,5.5); scene.add(fill);
   var top=new THREE.PointLight(0xffffff,12,14,1.8); top.position.set(0,6.8,2.5); scene.add(top);
+  var sunrise=new THREE.PointLight(0xffa060,26,20,1.7); sunrise.position.set(0,2.7,-4.2); scene.add(sunrise);
 
   /* table */
   var table=new THREE.Mesh(new THREE.CircleGeometry(7.5,64),
@@ -1168,6 +1359,7 @@ function initScene(){
     new THREE.MeshPhysicalMaterial({color:0x7fcbe8,transparent:true,opacity:.5,roughness:.05,clearcoat:1}));
   puddleMesh.rotation.x=-Math.PI/2; puddleMesh.position.y=0.01; if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
   scene.add(puddleMesh);
+  buildNewYearBackdrop();
 
   /* glass: shape rebuilt per skin */
   glassMat=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.035,
@@ -1253,7 +1445,7 @@ function initScene(){
   for(var si=0;si<SN;si++){ spos[si*3]=rand(-6,6); spos[si*3+1]=rand(.2,6.5); spos[si*3+2]=rand(-4,2); }
   var sGeo2=new THREE.BufferGeometry();
   sGeo2.setAttribute("position",new THREE.BufferAttribute(spos,3));
-  dustMesh=new THREE.Points(sGeo2,new THREE.PointsMaterial({color:0xbfe6ff,size:.045,transparent:true,opacity:.55,depthWrite:false}));
+  dustMesh=new THREE.Points(sGeo2,new THREE.PointsMaterial({color:0xf0c75e,size:.05,transparent:true,opacity:.55,depthWrite:false}));
   dustMesh.frustumCulled=false; scene.add(dustMesh);
   applySkins();
   updateWater(0);
@@ -1358,10 +1550,14 @@ function updateWater(level){
 var lastTick=performance.now();
 function tick(now){
   requestAnimationFrame(tick);
-  var dt=Math.min((now-lastTick)/1000,.05); lastTick=now; clockT+=dt;
+  var dtRaw=(now-lastTick)/1000;
+  var dt=Math.min(dtRaw,.05); lastTick=now; clockT+=dt;
   if(Math.abs(displayLevel-targetLevel)>.05 && !pourAnim.active){
-    updateWater(displayLevel+(targetLevel-displayLevel)*Math.min(1,dt*7));
+    /* 水位は実時間で追従させる（低fpsでも注ぎ量に遅れない） */
+    var follow=1-Math.exp(-7*Math.min(dtRaw,.3));
+    updateWater(displayLevel+(targetLevel-displayLevel)*follow);
   }
+  syncLevelHud();
   potTilt+=(potTiltTarget-potTilt)*Math.min(1,dt*6);
   if(previewSpin){
     glassGroup.rotation.y+=dt*.9;
@@ -1440,7 +1636,21 @@ function tick(now){
     var ps=Math.min(2.5,puddleMesh.scale.x+dt*1.6);
     puddleMesh.scale.set(ps,ps,1);
   }
-  if(dustMesh){ dustMesh.rotation.y=clockT*.02; dustMesh.position.y=Math.sin(clockT*.35)*.12; }
+  if(dustMesh){
+    dustMesh.rotation.y=clockT*.02; dustMesh.position.y=Math.sin(clockT*.35)*.12;
+    dustMesh.material.opacity=.42+Math.sin(clockT*2.2)*.18;
+  }
+  if(snowMesh){
+    var snowPos=snowMesh.geometry.attributes.position.array, snowSpd=snowMesh.userData.speeds;
+    for(var sni=0;sni<snowSpd.length;sni++){
+      snowPos[sni*3+1]-=snowSpd[sni]*dt;
+      snowPos[sni*3]+=Math.sin(clockT*1.3+sni*1.7)*dt*.22;
+      if(snowPos[sni*3+1]<-.1){
+        snowPos[sni*3+1]=7.5; snowPos[sni*3]=rand(-5.5,5.5);
+      }
+    }
+    snowMesh.geometry.attributes.position.needsUpdate=true;
+  }
   var cv2=CAM_VIEWS[camView], sway=(camView==="surface")?.03:.14;
   /* 対戦中はHUDの実測高さに応じて引いて、本体全体が上下HUDの間に収まる構図にする
      （5人対戦で上部チップが2段になっても容器が隠れない） */
@@ -1463,7 +1673,9 @@ function tick(now){
   camLook.y+=(cv2.look[1]+lookLift-camLook.y)*Math.min(1,dt*3.2);
   camLook.z+=(cv2.look[2]-camLook.z)*Math.min(1,dt*3.2);
   camera.position.copy(camPos); camera.lookAt(camLook);
-  renderer.render(scene,camera);
+  /* スキン/ガチャ等のオーバーレイ表示中は背景シーンの描画を止める
+     （最後のフレームが背景として残る。プレビューだけ回す） */
+  if(!document.querySelector(".overlay.on")) renderer.render(scene,camera);
   previewTick(dt);
 }
 function spawnSplash(n,y,spread,up){
@@ -1488,7 +1700,7 @@ function initPreview(){
   preview.camera.position.set(0,.55,7.4);
   preview.camera.lookAt(0,0,0);
   preview.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-  preview.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  preview.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
   preview.renderer.setClearColor(0x000000,0);
   if(THREE.SRGBColorSpace!==undefined) preview.renderer.outputColorSpace=THREE.SRGBColorSpace;
   preview.renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -1524,11 +1736,25 @@ function disposePreviewGroup(){
   });
   while(preview.group.children.length) preview.group.remove(preview.group.children[0]);
 }
-function previewWater(skin){
+/* スキン画面/サムネ用: transmission（重い屈折描画）を切って軽くする */
+function lightenGroup(group){
+  group.traverse(function(o){
+    if(!o.material) return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+      if(m.transmission>0){
+        m.transmission=0; m.transparent=true;
+        m.opacity=Math.max(m.opacity==null?1:m.opacity,.34);
+        m.depthWrite=false; m.needsUpdate=true;
+      }
+    });
+  });
+}
+function previewWater(skin,group,light){
+  group=group||preview.group;
   var shape=skin.shape, fl=(typeof GLASS_FLOOR!=="undefined"&&GLASS_FLOOR[shape])||.3;
   var frac=.62, topY=fl+(3.0-fl)*frac;
-  var wmat=new THREE.MeshPhysicalMaterial({color:SOFT_GL?0x4f9fc9:0xcfeaf5,roughness:.03,
-    transmission:SOFT_GL?0:.95,thickness:.6,ior:1.33,transparent:true,opacity:SOFT_GL?.5:.92,
+  var wmat=new THREE.MeshPhysicalMaterial({color:(SOFT_GL||light)?0x4f9fc9:0xcfeaf5,roughness:.03,
+    transmission:(SOFT_GL||light)?0:.95,thickness:.6,ior:1.33,transparent:true,opacity:(SOFT_GL||light)?.5:.92,
     attenuationColor:new THREE.Color(0x5fb2d4),attenuationDistance:.8,clearcoat:.9,envMapIntensity:1.2});
   var water;
   if(shape==="masu"){
@@ -1549,12 +1775,12 @@ function previewWater(skin){
       clearcoat:1,envMapIntensity:2,depthWrite:false,side:THREE.DoubleSide}));
   surf.rotation.x=-Math.PI/2; surf.position.y=topY+.01; surf.renderOrder=3;
   if(shape==="masu") surf.scale.set(1.02,1.02,1);
-  preview.group.add(water); preview.group.add(surf);
+  group.add(water); group.add(surf);
 }
 function showPreviewSkin(skin,opts){
   opts=opts||{};
   if(!initPreview()) return;
-  preview.skin=skin; preview.silhouette=!!opts.silhouette;
+  preview.skin=skin; preview.silhouette=!!opts.silhouette; preview._light=!!opts.light;
   preview.spin=opts.spin!=null?opts.spin:.8;
   if(opts.resetRot!==false) preview.rotY=-.45;
   disposePreviewGroup();
@@ -1568,10 +1794,11 @@ function showPreviewSkin(skin,opts){
     var gm=glassMaterial(skin,preview.silhouette);
     var ga=potMaterials(skin,preview.silhouette).accent;
     buildGlass(skin.shape,preview.group,gm,ga,false);
-    if(!preview.silhouette) previewWater(skin);
+    if(!preview.silhouette) previewWater(skin,preview.group,opts.light);
     preview.group.position.set(0,-1.52,0);
     preview.group.scale.set(.96,.96,.96);
   }
+  if(opts.light) lightenGroup(preview.group);
   var rarCol={N:0x57c8f2,R:0x6fc7f5,SR:0x9a5cf0,SSR:0xf0c75e}[skin.rar]||0x57c8f2;
   preview.ring.material.color.setHex(rarCol);
   preview.glow.color.setHex(rarCol);
@@ -1593,7 +1820,7 @@ function detachPreview(){
 function fitPreview(){
   if(!preview.ready || !preview.container) return;
   var w=preview.container.clientWidth||320, h=preview.container.clientHeight||280;
-  var pr=Math.min(devicePixelRatio||1,2);
+  var pr=Math.min(devicePixelRatio||1,1.5);
   if(preview._w!==w || preview._h!==h){
     preview._w=w; preview._h=h;
     preview.renderer.setPixelRatio(pr);
@@ -1615,29 +1842,123 @@ function previewTick(dt){
   fitPreview();
   renderPreview(dt);
 }
+/* サムネイルは専用の小さいレンダラーで1枚ずつ背景生成してキャッシュする。
+   ライブプレビューを乗っ取らないので、開いた瞬間から操作できる */
+var thumbCtx=null, thumbQueue=[], thumbTimer=null;
+function initThumb(){
+  if(thumbCtx) return true;
+  if(!window.THREE) return false;
+  var scene2=new THREE.Scene();
+  scene2.environment=envTexture();
+  var camera2=new THREE.PerspectiveCamera(36,220/176,.1,60);
+  camera2.position.set(0,.45,5.1); camera2.lookAt(0,-.1,0);
+  var renderer2=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  renderer2.setPixelRatio(1);
+  renderer2.setSize(220,176,false);
+  renderer2.setClearColor(0x000000,0);
+  if(THREE.SRGBColorSpace!==undefined) renderer2.outputColorSpace=THREE.SRGBColorSpace;
+  renderer2.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer2.toneMappingExposure=1.18;
+  scene2.add(new THREE.HemisphereLight(0x9fc4dc,0x141e28,.55));
+  var key2=new THREE.DirectionalLight(0xfff2df,2.4); key2.position.set(4,6,6); scene2.add(key2);
+  var fill2=new THREE.PointLight(0xffe2b8,10,16,1.8); fill2.position.set(-3,1.5,5); scene2.add(fill2);
+  var disc2=new THREE.Mesh(new THREE.CircleGeometry(2.15,40),
+    new THREE.MeshStandardMaterial({color:0x232848,roughness:.35,metalness:.3,envMapIntensity:1}));
+  disc2.rotation.x=-Math.PI/2; disc2.position.y=-1.62; scene2.add(disc2);
+  var ring2=new THREE.Mesh(new THREE.RingGeometry(1.78,1.86,48),
+    new THREE.MeshBasicMaterial({color:0x57c8f2,transparent:true,opacity:.65,side:THREE.DoubleSide}));
+  ring2.rotation.x=-Math.PI/2; ring2.position.y=-1.6; scene2.add(ring2);
+  var holder2=new THREE.Group(); holder2.rotation.y=-.5; scene2.add(holder2);
+  var group2=new THREE.Group(); holder2.add(group2);
+  thumbCtx={scene:scene2,camera:camera2,renderer:renderer2,ring:ring2,holder:holder2,group:group2};
+  return true;
+}
+function disposeGroup(group){
+  group.traverse(function(o){
+    if(o.geometry) o.geometry.dispose();
+    if(o.material){
+      (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+        if(m.bumpMap && m.bumpMap!==sharedNoiseTex) m.bumpMap.dispose();
+        m.dispose();
+      });
+    }
+  });
+  while(group.children.length) group.remove(group.children[0]);
+}
 function skinThumb(skin){
   if(preview.thumbCache[skin.id]) return preview.thumbCache[skin.id];
-  if(!initPreview()) return "";
-  var keepSkin=preview.skin, keepSil=preview.silhouette, keepSpin=preview.spin, keepRot=preview.rotY;
-  preview.renderer.setPixelRatio(1);
-  preview.renderer.setSize(300,240,false);
-  preview._w=0; preview._h=0;
-  preview.camera.aspect=300/240; preview.camera.updateProjectionMatrix();
-  preview.camera.position.set(0,.45,5.1); preview.camera.lookAt(0,-.1,0);
-  showPreviewSkin(skin,{silhouette:false,spin:0,glow:6});
-  preview.rotY=-.5; preview.holder.rotation.y=-.5; preview.holder.position.y=0;
-  preview.renderer.render(preview.scene,preview.camera);
+  if(!initThumb()) return "";
+  var group=thumbCtx.group;
+  disposeGroup(group);
+  group.position.set(0,0,0); group.scale.set(1,1,1); group.rotation.set(0,0,0);
+  if(skin.type==="pot"){
+    var pm=potMaterials(skin,false);
+    buildPot(skin.shape,group,pm.mat,pm.accent);
+    group.position.set(-1.42,-.28,0);
+    group.scale.set(1.12,1.12,1.12);
+  }else{
+    var gm=glassMaterial(skin,false);
+    var ga=potMaterials(skin,false).accent;
+    buildGlass(skin.shape,group,gm,ga,false);
+    previewWater(skin,group,true);
+    group.position.set(0,-1.52,0);
+    group.scale.set(.96,.96,.96);
+  }
+  lightenGroup(group);
+  thumbCtx.ring.material.color.setHex(
+    {N:0x57c8f2,R:0x6fc7f5,SR:0x9a5cf0,SSR:0xf0c75e}[skin.rar]||0x57c8f2);
+  thumbCtx.renderer.render(thumbCtx.scene,thumbCtx.camera);
   var url="";
-  try{ url=preview.renderer.domElement.toDataURL("image/png"); }catch(e){}
+  try{ url=thumbCtx.renderer.domElement.toDataURL("image/png"); }catch(e){}
   preview.thumbCache[skin.id]=url;
-  preview.camera.position.set(0,.55,7.4); preview.camera.lookAt(0,0,0);
-  if(keepSkin) showPreviewSkin(keepSkin,{silhouette:keepSil,spin:keepSpin,resetRot:false});
-  preview.rotY=keepRot;
-  fitPreview();
   return url;
 }
-function ensureThumbs(type){
-  SKINS.filter(function(s){return s.type===type;}).forEach(function(s){ skinThumb(s); });
+function queueThumbs(type){
+  var want=SKINS.filter(function(s){return (type?s.type===type:true) && !preview.thumbCache[s.id];});
+  /* 表示中タブのサムネを先に生成する */
+  thumbQueue=want.concat(thumbQueue.filter(function(q){
+    return !want.some(function(s){return s.id===q.id;});
+  }));
+  scheduleThumb();
+}
+function scheduleThumb(){
+  if(thumbTimer || !thumbQueue.length) return;
+  var run=function(){
+    thumbTimer=null;
+    /* 対戦中は生成を止めて操作を邪魔しない（次に開いた時に再開） */
+    if($("scr-battle").classList.contains("on")) return;
+    var skin=thumbQueue.shift();
+    if(skin && !preview.thumbCache[skin.id]){
+      var url=skinThumb(skin);
+      var card=document.querySelector('[data-skin="'+skin.id+'"] .icon');
+      if(card && url) card.innerHTML='<img alt="" src="'+url+'">';
+    }
+    scheduleThumb();
+  };
+  if(window.requestIdleCallback) thumbTimer=requestIdleCallback(run,{timeout:600});
+  else thumbTimer=setTimeout(run,90);
+}
+
+/* 水量表示の同期: 注ぎ中（長押しプレビュー／確定アニメ／相手・CPU）は
+   表示中の水位 displayLevel をそのまま数字と水面の様子に出す */
+function bulgeTextFor(level){
+  return level>525?"表面が震えてる…！":
+    level>500?"盛り上がってる！":
+    level>460?"縁が近い…":
+    level>320?"だいぶ入ってきた":"水面はまだ低い";
+}
+function syncLevelHud(){
+  if(typeof battle==="undefined" || !battle) return;
+  if(!$("scr-battle").classList.contains("on")) return;
+  var live=(typeof charging!=="undefined" && charging) || pourAnim.active ||
+    (typeof previewHold!=="undefined" && previewHold) ||
+    Math.abs(displayLevel-targetLevel)>.05;
+  var eff=live?displayLevel:battle.level;
+  var rounded=Math.round(eff);
+  if(syncLevelHud._last===rounded) return;
+  syncLevelHud._last=rounded;
+  $("levelMl").textContent=rounded;
+  $("bulgeText").textContent=bulgeTextFor(eff);
 }
 
 /* pour animation */
@@ -1650,12 +1971,15 @@ function animatePour(fromLevel,toLevel,overflow,cb){
   }
   pourAnim.active=true; pouring=true; potTiltTarget=.42;
   pourSound(true);
-  var dur=clamp(.75+Math.abs(toLevel-fromLevel)/130,.85,2.1)*1000;
+  /* 長押しプレビューで既に上がっている分は二重に注がない:
+     現在表示中の水位から確定量までだけを滑らかにつなぐ */
+  var startLvl=clamp(displayLevel,Math.min(fromLevel,toLevel),Math.max(fromLevel,toLevel));
+  var dur=clamp(.45+Math.abs(toLevel-startLvl)/130,.45,2.1)*1000;
   var start=performance.now(), crossed=false;
   function step(now){
     var t=clamp((now-start)/dur,0,1);
     var e=1-Math.pow(1-t,2.2);
-    var lvl=fromLevel+(toLevel-fromLevel)*e;
+    var lvl=startLvl+(toLevel-startLvl)*e;
     updateWater(lvl);
     if(overflow && !crossed && lvl>500){
       crossed=true; overflowFx=1.1;
@@ -1950,11 +2274,19 @@ function applyOnlineState(state){
     var overflow=newLevel>500 && players.some(function(p){return p.alive===false;});
     var from=battle.level; battle.level=newLevel;
     battle.busy=true; renderBattle();
+    /* 自分の長押しプレビュー分は表示済みなので、animatePourが現在水位からつなぐ */
     animatePour(from,Math.min(newLevel,565),overflow,function(){
+      previewHold=false;
       battle.busy=false; targetLevel=battle.level; renderBattle(); checkOnlineEnd(state);
     });
   }else{
-    battle.level=newLevel; renderBattle(); checkOnlineEnd(state);
+    var unchanged=newLevel===battle.level;
+    battle.level=newLevel;
+    if(unchanged && previewHold && !charging && !pourAnim.active){
+      /* サーバー側で量が変わらなかったらプレビュー水位を元に戻す */
+      previewHold=false; targetLevel=battle.level;
+    }
+    renderBattle(); checkOnlineEnd(state);
   }
 }
 function checkOnlineEnd(state){
@@ -1982,13 +2314,12 @@ function renderBattle(){
       '<div class="rt">'+rankOf(num(p.rate)).name+" "+Math.round(num(p.rate))+'</div>'+
       '<div class="st">'+(p.alive?(isTurn?"注ぐ番":"待機中"):"脱落")+'</div></div>';
   }).join("");
-  var lvl=Math.round(battle.level);
-  $("levelMl").textContent=lvl;
+  /* 注ぎ中は表示中の水位（プレビュー込み）を出し、確定前の量に戻さない */
+  var effLevel=(charging||pourAnim.active||previewHold)?displayLevel:battle.level;
+  $("levelMl").textContent=Math.round(effLevel);
+  syncLevelHud._last=Math.round(effLevel);
   /* 真輝指示: 危険度ゲージは出さない。近さは水面の盛り上がり・揺れ・音で伝える */
-  $("bulgeText").textContent=battle.level>525?"表面が震えてる…！":
-    battle.level>500?"盛り上がってる！":
-    battle.level>460?"縁が近い…":
-    battle.level>320?"だいぶ入ってきた":"水面はまだ低い";
+  $("bulgeText").textContent=bulgeTextFor(effLevel);
   $("turnMsg").textContent=battle.over?"対戦終了":
     (cur.me?"あなたの番":cur.name+"の番");
   $("battleLog").innerHTML=battle.log.map(function(l){
@@ -2010,6 +2341,7 @@ function doPour(player,amount){
   var from=battle.level, to=from+amount;
   var overflow=!battle.online && to>battle.capacity;
   animatePour(from,Math.min(to,575),overflow,function(){
+    previewHold=false;
     battle.level=to;
     addLog(player.name+" が "+amount+"ml 注いだ（合計 "+Math.round(to)+"ml）");
     if(overflow){
@@ -2122,16 +2454,21 @@ function finishBattle(winner){
 
 /* ---------- charge input ---------- */
 var charging=false, chargeFloat=0, chargeAmount=0, chargeStart=0, chargeRaf=null, lastTickUnit=0, chargeCapped=false;
+var chargeBaseLevel=0, previewHold=false;
 function setAmount(a){
   chargeAmount=a;
   $("amountNum").textContent=a;
   var risk=$("riskText");
   if(!battle){ risk.textContent=""; return; }
+  /* 長押し中は、ためた量の分だけ水位もリアルタイムで上げる
+     （tickが displayLevel を targetLevel へ滑らかに寄せるので、
+       水面ドーム・波紋・数字も連動する。50mlで target も止まる） */
+  if(charging) targetLevel=chargeBaseLevel+a;
   if(a<=0){
     risk.textContent="離すと注ぐ・最大50ml";
     risk.className="risk"; return;
   }
-  var total=battle.level+a;
+  var total=(charging?chargeBaseLevel:battle.level)+a;
   if(total<=500){
     risk.textContent="合計 "+Math.round(total)+"ml になる";
     risk.className="risk";
@@ -2148,10 +2485,10 @@ function myTurnNow(){
 }
 function chargeStep(now){
   if(!charging || chargeCapped) return;
-  var dt=Math.min((now-chargeStart)/1000,.05); chargeStart=now;
-  var rate=17+chargeFloat*.5;
-  chargeFloat=Math.min(50,chargeFloat+rate*dt);
   var unit=unitOf(profile.level);
+  /* 経過実時間から量を計算（dC/dt=17+0.5C の解）。低fpsでも量が遅れない */
+  var elapsed=Math.max(0,(now-chargeStart)/1000);
+  chargeFloat=Math.min(50,(unit+34)*Math.exp(.5*elapsed)-34);
   var a=chargeFloat>=50?50:Math.max(unit,Math.floor(chargeFloat/unit)*unit);
   if(a!==chargeAmount){
     setAmount(a);
@@ -2179,28 +2516,53 @@ function startCharge(e){
   if(e) e.preventDefault();
   audio();
   if(!myTurnNow() || charging) return;
+  if(e && e.pointerId!=null){
+    try{ $("holdBtn").setPointerCapture(e.pointerId); }catch(err){}
+  }
   charging=true; chargeCapped=false; pouring=true; pourSound(true); chargeFloat=unitOf(profile.level); lastTickUnit=0;
+  chargeBaseLevel=battle.level;
   chargeStart=performance.now();
   $("holdBtn").classList.add("charging");
   $("holdBtn").textContent="離して注ぐ！";
   setAmount(unitOf(profile.level));
   chargeRaf=requestAnimationFrame(chargeStep);
 }
-function endCharge(){
-  if(!charging) return;
+function resetChargeUi(){
   charging=false; chargeCapped=false; pouring=false; pourSound(false);
   cancelAnimationFrame(chargeRaf);
   $("holdBtn").classList.remove("charging"); $("holdBtn").classList.remove("maxed");
   $("holdBtn").textContent="長押しで注ぐ量をためる";
   potTiltTarget=0;
+}
+function endCharge(){
+  if(!charging) return;
   var amount=chargeAmount;
+  resetChargeUi();
   setAmount(0);
-  if(amount>0 && myTurnNow()) humanPour(amount);
+  if(amount>0 && myTurnNow()){
+    /* プレビューで上がった水位はそのまま確定処理へ渡す（二重加算しない） */
+    previewHold=true;
+    targetLevel=chargeBaseLevel+amount;
+    humanPour(amount);
+  }else if(battle){
+    targetLevel=battle.level;
+  }
+}
+function cancelCharge(){
+  if(!charging) return;
+  resetChargeUi();
+  setAmount(0);
+  previewHold=false;
+  /* キャンセルしたらプレビューで上がった水位を元に戻す */
+  if(battle) targetLevel=battle.level;
 }
 function humanPour(amount){
   amount=clamp(Math.round(amount),1,50);
   var me=currentPlayer();
   if(battle.online){
+    /* 送信待ちの間もプレビュー水位を保持し、確定したら現在水位からつなぐ */
+    previewHold=true;
+    targetLevel=battle.level+amount;
     battle.busy=true; renderBattle();
     fetch(SERVER+"/pour",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({match_id:online.match_id,player_id:playerId,amount:amount})})
@@ -2210,6 +2572,8 @@ function humanPour(amount){
       if(state && state.players) applyOnlineState(state);
       else renderBattle();
     }).catch(function(){
+      /* 送信失敗時はプレビュー水位を元に戻す */
+      previewHold=false; targetLevel=battle.level;
       battle.busy=false; renderBattle();
       showBanner("送信できなかった","もう一度注いでみて");
     });
@@ -2226,7 +2590,10 @@ function selectSkin(s,announce){
   var owned=profile.owned.includes(s.id);
   var equipped=equippedId(s.type)===s.id;
   attachPreview($("skinPreview"));
-  showPreviewSkin(s,{silhouette:!owned,spin:.85,glow:owned?undefined:3});
+  /* 同じスキンの再表示（装備後など）は作り直さない。スキン画面は軽量質感 */
+  if(!(preview.skin && preview.skin.id===s.id && preview.silhouette===!owned && preview._light))
+    showPreviewSkin(s,{silhouette:!owned,spin:.85,glow:owned?undefined:3,light:true});
+  preview._light=true;
   $("pvRar").textContent=s.rar; $("pvRar").className="rar "+s.rar;
   $("pvName").textContent=owned?s.name:"？？？";
   $("pvDesc").textContent=owned?s.desc:"未所持（ガチャで入手）・シルエット表示中";
@@ -2241,7 +2608,7 @@ function selectSkin(s,announce){
 function renderSkins(){
   $("tabPot").classList.toggle("sel",skinTab==="pot");
   $("tabGlass").classList.toggle("sel",skinTab==="glass");
-  ensureThumbs(skinTab);
+  /* サムネは同期生成しない。キャッシュ済みだけ即出し、残りは背景で1枚ずつ */
   var list=SKINS.filter(function(s){return s.type===skinTab;});
   if(!selectedSkinId || skinById(selectedSkinId).type!==skinTab)
     selectedSkinId=equippedId(skinTab);
@@ -2251,7 +2618,8 @@ function renderSkins(){
     var thumb=preview.thumbCache[s.id]||"";
     return '<button class="skincard'+(equipped?" equipped":"")+(owned?"":" locked")+
       (selectedSkinId===s.id?" selected":"")+'" data-skin="'+s.id+'">'+
-      '<div class="icon">'+(thumb?'<img alt="" src="'+thumb+'">':'')+'</div>'+
+      '<div class="icon"'+(thumb?'':' style="background:'+s.css+';opacity:.55"')+'>'+
+      (thumb?'<img alt="" src="'+thumb+'">':'')+'</div>'+
       '<span class="rar '+s.rar+'">'+s.rar+'</span> <b style="display:inline">'+(owned?s.name:"？？？")+'</b>'+
       '<small>'+(owned?s.desc:"未所持（ガチャで入手）")+'</small>'+
       (equipped?'<span class="eqtag">装備中</span>':owned?'<span class="eqtag">タップで実物プレビュー</span>':
@@ -2261,6 +2629,7 @@ function renderSkins(){
     btn.addEventListener("click",function(){ selectSkin(skinById(btn.dataset.skin),true); });
   });
   selectSkin(skinById(selectedSkinId),false);
+  queueThumbs(skinTab);
 }
 var gachaBusy=false, gachaSkip=null;
 function gachaStageInfo(html){
@@ -2385,6 +2754,16 @@ function fetchHomeRanking(){
 }
 function goHome(){
   refreshHome(); showScreen("scr-home"); fetchHomeRanking();
+  /* スキンプレビュー初期化とサムネ生成を暇な時に先回り（開く時は即表示） */
+  setTimeout(function(){
+    var warm=function(){
+      if(!preview.ready && initPreview() && !preview.visible)
+        showPreviewSkin(skinById(profile.equipPot),{spin:.85,light:true});
+      queueThumbs();
+    };
+    if(window.requestIdleCallback) requestIdleCallback(warm,{timeout:1500});
+    else warm();
+  },900);
 }
 
 /* ---------- wiring ---------- */
@@ -2417,6 +2796,7 @@ $("cpuNowBtn").addEventListener("click",function(){
   startCpuBattle();
 });
 $("quitBtn").addEventListener("click",function(){
+  cancelCharge(); previewHold=false;
   matchGen++; leaveOnline(); battle=null; pouring=false; potTiltTarget=0; pourSound(false);
   targetLevel=0; updateWater(0); if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
   goHome();
@@ -2424,8 +2804,7 @@ $("quitBtn").addEventListener("click",function(){
 var holdBtn=$("holdBtn");
 holdBtn.addEventListener("pointerdown",startCharge);
 holdBtn.addEventListener("pointerup",endCharge);
-holdBtn.addEventListener("pointercancel",endCharge);
-holdBtn.addEventListener("pointerleave",function(){ if(charging) endCharge(); });
+holdBtn.addEventListener("pointercancel",cancelCharge);
 holdBtn.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 $("unitBtn").addEventListener("click",function(){
   audio();
@@ -2519,18 +2898,22 @@ try{
   if(scr==="match"){ showScreen("scr-match"); }
   if(scr==="home"){ goHome(); }
   if(scr==="title"){ showScreen("scr-title"); }
-  if(scr==="pour"){ showScreen("scr-battle"); pouring=true; targetLevel=targetLevel||320; updateWater(targetLevel);
+  if(scr==="pour"){ showScreen("scr-battle"); pouring=true; potTiltTarget=.3; potTilt=.3;
+    var pourBase=targetLevel||320;
+    battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:pourBase,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
+    charging=true; chargeBaseLevel=pourBase;
+    updateWater(pourBase+18);
     $("playerCards").innerHTML='<div class="pcard turn"><div class="nm">あなた</div><div class="rt">ブロンズ 1000</div><div class="st">注いでいる</div></div><div class="pcard"><div class="nm">CPU・ミドリ</div><div class="rt">ブロンズ 1010</div><div class="st">待機中</div></div>';
-    $("levelMl").textContent=Math.round(targetLevel); $("turnMsg").textContent="あなたの番";
-    battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:targetLevel,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
-    setAmount(30);
+    $("levelMl").textContent=Math.round(pourBase+18); $("turnMsg").textContent="あなたの番";
+    setAmount(30); /* targetLevel=pourBase+30 になり水位が上がり続ける途中 */
     var hb3=$("holdBtn"); hb3.classList.add("charging"); hb3.textContent="離して注ぐ！";
   }
   if(scr==="chargecap"){ showScreen("scr-battle"); pouring=false; potTiltTarget=0; potTilt=0;
-    targetLevel=targetLevel||320; updateWater(targetLevel);
+    var capBase=targetLevel||320;
+    battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:capBase,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
+    targetLevel=capBase+50; updateWater(capBase+50);
     $("playerCards").innerHTML='<div class="pcard turn"><div class="nm">あなた</div><div class="rt">ブロンズ 1000</div><div class="st">あなたの番</div></div><div class="pcard"><div class="nm">CPU・ミドリ</div><div class="rt">ブロンズ 1010</div><div class="st">待機中</div></div>';
-    $("levelMl").textContent=Math.round(targetLevel); $("turnMsg").textContent="あなたの番";
-    battle={players:[{name:profile.name,rate:profile.rate,alive:true,me:true,seat:0}],level:targetLevel,turn:0,online:false,busy:false,over:false,elimOrder:[],log:[]};
+    $("levelMl").textContent=Math.round(capBase+50); $("turnMsg").textContent="あなたの番";
     setAmount(50);
     var hb2=$("holdBtn"); hb2.classList.add("maxed"); hb2.textContent="50ml MAX！離して注ぐ";
     $("riskText").textContent="最大50ml到達・注ぎは止まった"; $("riskText").className="risk";
