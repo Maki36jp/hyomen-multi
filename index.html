@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
 <title>表面張力マルチ対戦</title>
 <script src="assets/three.min.js"></script>
 <script>if(!window.THREE){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"><\/script>')}</script>
@@ -15,15 +18,18 @@
     --ink:#eef4f8; --sub:#9db4c4; --faint:#6e8798;
     --accent:#57c8f2; --accent-deep:#1d6f9e;
     --gold:#e8c15a;
-    --panel:rgba(10,18,26,.78); --panel2:rgba(16,28,39,.88);
+    --panel:rgba(13,20,36,.82); --panel2:rgba(18,26,46,.92); --violet:#9a5cf0; --pink:#f06fc0;
     --line:rgba(190,220,240,.14); --line2:rgba(190,220,240,.26);
   }
   body{
-    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
     color:var(--ink);min-height:100dvh;overflow-x:hidden;font-weight:600;
     background:
-      radial-gradient(90% 55% at 50% 30%,rgba(87,200,242,.14) 0%,transparent 60%),
-      radial-gradient(130% 80% at 50% 12%,#2c4256 0%,#1a2a39 45%,#0e1924 78%,#081119 100%);
+      radial-gradient(70% 42% at 18% 8%,rgba(147,82,230,.34) 0%,transparent 62%),
+      radial-gradient(75% 45% at 86% 16%,rgba(32,178,214,.30) 0%,transparent 64%),
+      radial-gradient(90% 55% at 50% 34%,rgba(87,200,242,.16) 0%,transparent 60%),
+      radial-gradient(60% 34% at 50% 96%,rgba(232,193,90,.13) 0%,transparent 65%),
+      radial-gradient(130% 80% at 50% 12%,#33455e 0%,#1d2c42 42%,#101c2e 74%,#070d18 100%);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   #scene{position:fixed;inset:0;z-index:0}
@@ -37,7 +43,7 @@
   .screen{display:none;flex-direction:column;flex:1;min-height:0}
   .screen.on{display:flex}
   .spacer{flex:1;min-height:110px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  .panel{background:linear-gradient(165deg,rgba(52,72,110,.55),rgba(13,20,36,.86) 55%,rgba(24,16,44,.88));border:1px solid rgba(168,205,240,.28);border-radius:20px;
     backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
     box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
   button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:40px;
@@ -244,6 +250,83 @@
   @media(max-height:700px){.spacer{min-height:64px}.ml{font-size:24px}.amount b{font-size:34px}}
   @media(prefers-reduced-motion:reduce){.pop{animation:none}.banner{transition:none}
     .gacharesult .rays{animation:none}}
+
+  /* title screen */
+  #scr-title{align-items:center;justify-content:flex-end;text-align:center;cursor:pointer;padding-bottom:7dvh}
+  .titlelogo{margin-bottom:2dvh;pointer-events:none}
+  .titlelogo .sub-logo{font-size:15px;font-weight:900;letter-spacing:.55em;color:#bfe6ff;
+    text-shadow:0 0 18px rgba(87,200,242,.8);margin-bottom:6px}
+  .titlelogo h1{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;font-size:clamp(44px,13vw,68px);
+    font-weight:900;line-height:1.04;letter-spacing:.04em;font-style:italic;
+    background:linear-gradient(180deg,#ffffff 8%,#bdeffb 34%,#57c8f2 58%,#2b7fd4 78%,#d8f4ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(8,44,74,.9)) drop-shadow(0 10px 26px rgba(53,168,221,.45))}
+  .titlelogo h1 .gold{background:linear-gradient(180deg,#fff6d8,#f0c75e 55%,#b97e0e);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .titlelogo .tag{display:inline-block;margin-top:12px;padding:6px 18px;border-radius:99px;
+    font-size:13px;font-weight:900;letter-spacing:.28em;color:#ffeec0;
+    background:linear-gradient(90deg,rgba(154,92,240,.45),rgba(87,200,242,.35));
+    border:1px solid rgba(255,238,192,.55);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+  .tapstart{font-size:19px;font-weight:900;letter-spacing:.34em;color:#fff;
+    text-shadow:0 0 22px rgba(87,200,242,.95),0 2px 8px rgba(0,0,0,.8);
+    animation:tapPulse 1.5s ease-in-out infinite;pointer-events:none}
+  @keyframes tapPulse{0%,100%{opacity:.45;transform:scale(.98)}50%{opacity:1;transform:scale(1.04)}}
+  .titlever{margin-top:14px;font-size:11px;color:var(--faint);letter-spacing:.2em;font-weight:800}
+  /* home ranking */
+  .rankbox{padding:13px 15px 10px;margin-top:10px}
+  .rankbox .label{margin-bottom:7px;color:#ffd98a}
+  .rankrow{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:11px;font-weight:800}
+  .rankrow:nth-child(odd){background:rgba(255,255,255,.045)}
+  .rankrow .pos{width:30px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+  .rankrow .emb{width:30px;height:30px;flex:0 0 auto}
+  .rankrow .emb svg{width:30px;height:30px}
+  .rankrow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rankrow .rr{color:#cfe9f7;font-variant-numeric:tabular-nums}
+  .rankrow.me{box-shadow:inset 0 0 0 1px rgba(127,208,245,.7);background:rgba(87,200,242,.13)}
+  .rankempty{color:var(--sub);font-size:13px;padding:8px 2px;line-height:1.7}
+  /* gacha stage */
+  .gachastage{position:relative;min-height:300px;border-radius:20px;overflow:hidden;text-align:center;
+    display:grid;place-items:center;padding:26px 10px;
+    background:
+      radial-gradient(75% 60% at 50% 42%,rgba(154,92,240,.30),transparent 70%),
+      radial-gradient(60% 45% at 50% 88%,rgba(232,193,90,.18),transparent 70%),
+      linear-gradient(170deg,#241a44,#10182e 60%,#0a0f1e);
+    border:1px solid rgba(201,155,245,.4);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+  .orb{width:132px;height:132px;border-radius:50%;position:relative;margin:0 auto;
+    background:radial-gradient(circle at 32% 26%,#ffffff 0 12%,#bdeffb 26%,#57c8f2 55%,#1d5f9e 82%,#0d3358);
+    box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 55px rgba(87,200,242,.55),inset -18px -22px 36px rgba(4,30,58,.55),inset 10px 12px 24px rgba(255,255,255,.5)}
+  .orb::after{content:"";position:absolute;left:0;right:0;top:49%;height:5px;
+    background:linear-gradient(90deg,transparent,rgba(255,238,192,.95),transparent)}
+  .orb.shake{animation:orbShake .09s linear infinite}
+  @keyframes orbShake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(3px,-2px) rotate(2deg)}
+    50%{transform:translate(-3px,2px) rotate(-2deg)}75%{transform:translate(2px,3px) rotate(1deg)}100%{transform:translate(0,0)}}
+  .orb.sr{background:radial-gradient(circle at 32% 26%,#fff 0 12%,#e6ccff 26%,#9a5cf0 58%,#4c1d95 84%,#240a4a);
+    box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 70px rgba(154,92,240,.8),inset -18px -22px 36px rgba(30,4,64,.6),inset 10px 12px 24px rgba(255,255,255,.5)}
+  .orb.ssr{background:radial-gradient(circle at 32% 26%,#fff 0 12%,#fff0c0 26%,#f0c75e 55%,#b97e0e 84%,#5e3d02);
+    box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 90px rgba(240,199,94,.95),inset -18px -22px 36px rgba(74,48,2,.55),inset 10px 12px 24px rgba(255,255,255,.6)}
+  .gachastage .rays{position:absolute;inset:-45%;pointer-events:none;opacity:0;
+    background:repeating-conic-gradient(from 0deg,rgba(255,226,150,.22) 0 7deg,transparent 7deg 16deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 16%,#000 55%,transparent 78%);
+    mask-image:radial-gradient(circle,transparent 16%,#000 55%,transparent 78%)}
+  .gachastage.burst .rays{opacity:1;animation:spin 8s linear infinite}
+  .gachastage .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .gachastage.burst .flash{animation:flashFx .55s ease-out}
+  @keyframes flashFx{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+  .gachastage .icon{height:118px;display:grid;place-items:center}
+  .gachastage .icon svg{height:118px;width:auto;filter:drop-shadow(0 16px 26px rgba(0,0,0,.65))}
+  .gachastage .big{font-size:26px;font-weight:900;letter-spacing:.05em;margin-top:8px}
+  .gachamsg{font-weight:900;letter-spacing:.22em;color:#dff2fd;margin-top:18px;font-size:14px;
+    text-shadow:0 0 16px rgba(87,200,242,.7)}
+  .skipbtn{position:absolute;right:12px;bottom:12px;padding:8px 16px;border-radius:99px;font-size:12px;
+    font-weight:900;letter-spacing:.14em;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff}
+  .particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;
+    animation:particleFx .9s cubic-bezier(.1,.8,.3,1) forwards}
+  @keyframes particleFx{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  .rankbadge{width:78px;height:78px}
+  .rankbadge svg{width:78px;height:78px}
+  .rankbadge span{display:none}
+  .resultbox .emblem{width:110px;height:110px}
+  .resultbox .emblem svg{width:110px;height:110px}
 </style>
 </head>
 <body>
@@ -252,8 +335,19 @@
 <div class="banner" id="banner"></div>
 
 <main>
+  <!-- TITLE -->
+  <section class="screen on" id="scr-title">
+    <div class="titlelogo">
+      <div class="sub-logo">HYOMEN CHORYOKU</div>
+      <h1>表面張力<br><span class="gold">マルチ対戦</span></h1>
+      <div class="tag">1v1〜5人 ・ 溢れさせたら負け</div>
+    </div>
+    <div class="tapstart">TAP TO START</div>
+    <div class="titlever">レート対戦 ／ ランク ／ スキンガチャ</div>
+  </section>
+
   <!-- HOME -->
-  <section class="screen on" id="scr-home">
+  <section class="screen" id="scr-home">
     <div class="panel profile">
       <div class="rankbadge" id="rankBadge"><div class="gem"></div><span id="rankLetter">B</span></div>
       <div class="pinfo">
@@ -268,7 +362,11 @@
       </div>
       <div class="coins"><b id="coinText">300</b><div>コイン</div></div>
     </div>
-    <div class="spacer"></div>
+    <div class="panel rankbox">
+      <div class="label">🏆 レートランキング</div>
+      <div id="homeRanking"><div class="rankempty">ランキング読み込み中…</div></div>
+    </div>
+    <div class="spacer" style="min-height:18px"></div>
     <div class="panel homebox">
       <div class="label">対戦人数</div>
       <div class="seg" id="countSeg">
@@ -355,10 +453,12 @@
   <div class="sheet">
     <button class="closebtn" data-close="ov-gacha">×</button>
     <h2>スキンガチャ</h2>
-    <div class="gacharesult" id="gachaResult">
-      <div class="swatch" style="background:radial-gradient(circle at 32% 28%,#fff8,#0000 45%),linear-gradient(140deg,#8a97a3,#3c4a55)"></div>
-      <div class="big">？？？</div>
-      <div class="sub">注ぐ容器とグラスのスキンが当たる<br>重複したらコイン還元</div>
+    <div class="gachastage" id="gachaResult">
+      <div>
+        <div class="orb"></div>
+        <div class="gachamsg">水のオーブを割ってスキンGET</div>
+        <div class="sub">注ぐ容器とグラスのスキンが当たる／重複したらコイン還元</div>
+      </div>
     </div>
     <button class="gachabtn" id="pullBtn">1回引く（100コイン）</button>
     <div class="band">所持コイン <b id="gachaCoins">300</b>　/　SSR 5%・SR 12%・R 28%・N 55%</div>
@@ -384,7 +484,7 @@
     <button class="closebtn" data-close="ov-how">×</button>
     <h2>遊び方</h2>
     <p>空のグラスに、全員で<b>交互に水を注いでいく</b>対戦です。グラスの縁は<b>500ml</b>。縁を超えても表面張力で少しだけ盛り上がりますが、その限界は毎試合ちがいます。</p>
-    <p><b>長押し</b>で注ぐ量をためて、離すと注ぎます。長く押すほど速くたまるので、欲張りすぎ注意。溢れさせた人は<b>脱落</b>。脱落者が出たらグラスは430mlまで戻って、残った人で続けます。最後まで残った人が優勝です。</p>
+    <p><b>長押し</b>で注ぐ量をためて、離すと注ぎます。1ターンで注げるのは<b>最大50ml</b>まで（荒らし対策）。長く押すほど速くたまるので、欲張りすぎ注意。溢れさせた人は<b>脱落</b>。脱落者が出たらグラスは430mlまで戻って、残った人で続けます。最後まで残った人が優勝です。</p>
     <p>勝敗と順位で<b>レート</b>が動き、ブロンズからプレデターまでランクが上がります。マッチングはレート帯で行い、<b>15秒</b>見つからなければ同じくらいの強さのCPU戦になります。</p>
     <p>対戦で<b>経験値</b>がたまってレベルアップすると、注ぐ単位が細かくなります（Lv1は10ml単位、Lv6以上は1ml単位）。コインは<b>スキンガチャ</b>に使えます。</p>
   </div>
@@ -416,8 +516,8 @@ try{
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); }catch(e){} }
 
 var RANKS = [
-  {min:2800,name:"プレデター",letter:"P",c1:"#ff5f4a",c2:"#8f1305"},
-  {min:2400,name:"マスター",letter:"M",c1:"#c99bf5",c2:"#5b21a8"},
+  {min:2800,name:"プレデター",letter:"P",c1:"#ff7a5c",c2:"#7d0d02"},
+  {min:2400,name:"マスター",letter:"M",c1:"#e0b0ff",c2:"#4c1d95"},
   {min:2000,name:"ダイヤ",letter:"D",c1:"#a8ecff",c2:"#2477b8"},
   {min:1700,name:"プラチナ",letter:"Pt",c1:"#c8f5e8",c2:"#2e8f7a"},
   {min:1400,name:"ゴールド",letter:"G",c1:"#ffe9a3",c2:"#b97e0e"},
@@ -495,9 +595,9 @@ function pourSound(on){
 function vibrate(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }
 
 /* ---------- three.js scene ---------- */
-var scene, camera, renderer, glassMat, waterMat, surfaceMat, potMat, potAccentMat, potGroup, glassGroup, streamMesh,
+var scene, camera, renderer, glassMat, waterMat, surfaceMat, potMat, potAccentMat, potGroup, glassGroup, streamMesh, streamCore, streamDrops,
     waterMesh, surfaceMesh, domeMesh, ripple1, ripple2, puddleMesh, decorMat, decorGroup,
-    bubbles=[], splash, splashVel=[], displayLevel=0, targetLevel=0, pouring=false,
+    bubbles=[], splash, splashVel=[], dustMesh, displayLevel=0, targetLevel=0, pouring=false,
     potTilt=0, potTiltTarget=0, overflowFx=0, clockT=0;
 var GLASS_BOTTOM=0.30, GLASS_H=2.68, RIM_Y=GLASS_BOTTOM+GLASS_H;
 var SOFT_GL=false, curGlassShape="tumbler", curWaterR=1.05;
@@ -787,7 +887,7 @@ function buildGlass(shape){
 function initScene(){
   var holder=$("scene");
   scene=new THREE.Scene();
-  scene.fog=new THREE.Fog(0x16232e,11,20);
+  scene.fog=new THREE.Fog(0x141a30,11,21);
   camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,60);
   var cv=CAM_VIEWS[camView];
   camPos=new THREE.Vector3(cv.pos[0],cv.pos[1],cv.pos[2]);
@@ -818,16 +918,16 @@ function initScene(){
   key.shadow.camera.left=-5; key.shadow.camera.right=5;
   key.shadow.camera.top=7; key.shadow.camera.bottom=-2;
   scene.add(key);
-  var rim=new THREE.PointLight(0x6fd3f7,26,20,1.8); rim.position.set(-4.5,3.8,-2.5); scene.add(rim);
+  var rim=new THREE.PointLight(0x9a5cf0,34,22,1.8); rim.position.set(-4.5,3.8,-2.5); scene.add(rim);
   var fill=new THREE.PointLight(0xffe2b8,9,16,1.8); fill.position.set(-3.5,2.2,5.5); scene.add(fill);
   var top=new THREE.PointLight(0xffffff,12,14,1.8); top.position.set(0,6.8,2.5); scene.add(top);
 
   /* table */
   var table=new THREE.Mesh(new THREE.CircleGeometry(7.5,64),
-    new THREE.MeshStandardMaterial({color:0x22313f,roughness:.42,metalness:.18,envMapIntensity:.85,bumpMap:noiseTexture(true),bumpScale:.012}));
+    new THREE.MeshStandardMaterial({color:0x2a2c4a,roughness:.34,metalness:.28,envMapIntensity:1.1,bumpMap:noiseTexture(true),bumpScale:.012}));
   table.rotation.x=-Math.PI/2; table.position.y=-0.02; table.receiveShadow=true; scene.add(table);
   var ringGlow=new THREE.Mesh(new THREE.RingGeometry(1.72,1.8,72),
-    new THREE.MeshBasicMaterial({color:0x57c8f2,transparent:true,opacity:.35,side:THREE.DoubleSide}));
+    new THREE.MeshBasicMaterial({color:0xf0c75e,transparent:true,opacity:.55,side:THREE.DoubleSide}));
   ringGlow.rotation.x=-Math.PI/2; ringGlow.position.y=0.001; scene.add(ringGlow);
   var blob=new THREE.Mesh(new THREE.CircleGeometry(1.45,48),
     new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.42}));
@@ -895,19 +995,34 @@ function initScene(){
   }
 
   /* stream */
-  streamMesh=new THREE.Mesh(new THREE.CylinderGeometry(.04,.058,1,20,1,true),
-    new THREE.MeshPhysicalMaterial({color:0xa8def5,transparent:true,opacity:0,roughness:.03,
-      clearcoat:1,envMapIntensity:2,depthWrite:false}));
-  streamMesh.renderOrder=4; scene.add(streamMesh);
+  streamMesh=new THREE.Mesh(new THREE.CylinderGeometry(.085,.055,1,24,1,true),
+    new THREE.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:0,depthWrite:false}));
+  streamMesh.renderOrder=6; scene.add(streamMesh);
+  streamCore=new THREE.Mesh(new THREE.CylinderGeometry(.04,.026,1,18,1,true),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+  streamCore.renderOrder=7; scene.add(streamCore);
+  var DN=90, dpos=new Float32Array(DN*3);
+  for(var di=0;di<DN;di++){ dpos[di*3+1]=-10; }
+  var dGeo=new THREE.BufferGeometry();
+  dGeo.setAttribute("position",new THREE.BufferAttribute(dpos,3));
+  streamDrops=new THREE.Points(dGeo,new THREE.PointsMaterial({color:0xd8f4ff,size:.09,transparent:true,opacity:.95,depthWrite:false}));
+  streamDrops.frustumCulled=false; streamDrops.renderOrder=7; scene.add(streamDrops);
 
   /* splash particles */
   var N=260, pos=new Float32Array(N*3);
   for(var i2=0;i2<N;i2++){ pos[i2*3+1]=-10; splashVel.push(new THREE.Vector3()); }
   var sGeo=new THREE.BufferGeometry();
   sGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
-  splash=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xcfeefb,size:.055,transparent:true,opacity:.9}));
+  splash=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xe2f6ff,size:.085,transparent:true,opacity:.95,depthWrite:false}));
   splash.frustumCulled=false; scene.add(splash);
 
+  /* floating dust / sparkle for depth */
+  var SN=160, spos=new Float32Array(SN*3);
+  for(var si=0;si<SN;si++){ spos[si*3]=rand(-6,6); spos[si*3+1]=rand(.2,6.5); spos[si*3+2]=rand(-4,2); }
+  var sGeo2=new THREE.BufferGeometry();
+  sGeo2.setAttribute("position",new THREE.BufferAttribute(spos,3));
+  dustMesh=new THREE.Points(sGeo2,new THREE.PointsMaterial({color:0xbfe6ff,size:.045,transparent:true,opacity:.55,depthWrite:false}));
+  dustMesh.frustumCulled=false; scene.add(dustMesh);
   applySkins();
   updateWater(0);
   addEventListener("resize",function(){
@@ -1004,10 +1119,28 @@ function tick(now){
   var tip=new THREE.Vector3(.12,potGroup.position.y,0);
   var surfY=Math.max(waterTopY(displayLevel),GLASS_BOTTOM+.05);
   var len=tip.y-surfY;
-  streamMesh.position.set(tip.x-.05,(tip.y+surfY)/2,0);
-  streamMesh.scale.set(pouring?1:.001,len,1);
-  streamMesh.material.opacity+=(((pouring)?.78:0)-streamMesh.material.opacity)*Math.min(1,dt*10);
-  streamMesh.rotation.z=.045;
+  var wob=pouring?1+Math.sin(clockT*30)*.12:0;
+  streamMesh.visible=streamCore.visible=pouring||streamMesh.material.opacity>.02;
+  streamMesh.position.set(tip.x-.02,(tip.y+surfY)/2,0);
+  streamMesh.scale.set(pouring?wob:.001,len,1);
+  streamMesh.material.opacity+=(((pouring)?.88:0)-streamMesh.material.opacity)*Math.min(1,dt*14);
+  streamMesh.rotation.z=.02;
+  streamCore.position.copy(streamMesh.position);
+  streamCore.scale.set(pouring?1:.001,len,1);
+  streamCore.material.opacity=streamMesh.material.opacity*.95;
+  streamCore.rotation.z=.02;
+  if(streamDrops){
+    var dp=streamDrops.geometry.attributes.position.array;
+    for(var ddi=0;ddi<dp.length/3;ddi++){
+      if(pouring){
+        if(dp[ddi*3+1]<-5||dp[ddi*3+1]<surfY){
+          dp[ddi*3]=tip.x-.02+rand(-.05,.05); dp[ddi*3+1]=tip.y-rand(0,.4); dp[ddi*3+2]=rand(-.05,.05);
+        }
+        dp[ddi*3+1]-=dt*rand(5.5,8);
+      }else dp[ddi*3+1]=-10;
+    }
+    streamDrops.geometry.attributes.position.needsUpdate=true;
+  }
   /* ripples */
   [ripple1,ripple2].forEach(function(r,i){
     var ph=((clockT*.9)+i*.5)%1;
@@ -1042,13 +1175,14 @@ function tick(now){
     if(pos[i*3+1]<0.02){ pos[i*3+1]=-10; }
   }
   splash.geometry.attributes.position.needsUpdate=true;
-  if(pouring && Math.random()<.75) spawnSplash(2,waterTopY(displayLevel),.55,1.5);
+  if(pouring) spawnSplash(4,waterTopY(displayLevel),.7,1.9);
   if(overflowFx>0){
     overflowFx-=dt;
     spawnSplash(7,RIM_Y,1.9,2.6);
     var ps=Math.min(2.5,puddleMesh.scale.x+dt*1.6);
     puddleMesh.scale.set(ps,ps,1);
   }
+  if(dustMesh){ dustMesh.rotation.y=clockT*.02; dustMesh.position.y=Math.sin(clockT*.35)*.12; }
   var cv2=CAM_VIEWS[camView], sway=(camView==="surface")?.03:.14;
   camPos.x+=(cv2.pos[0]+Math.sin(clockT*.22)*sway-camPos.x)*Math.min(1,dt*3.2);
   camPos.y+=(cv2.pos[1]-camPos.y)*Math.min(1,dt*3.2);
@@ -1110,7 +1244,7 @@ function showBanner(main,sub){
 
 /* ---------- UI helpers ---------- */
 function showScreen(id){
-  ["scr-home","scr-match","scr-battle","scr-result"].forEach(function(s){
+  ["scr-title","scr-home","scr-match","scr-battle","scr-result"].forEach(function(s){
     $(s).classList.toggle("on",s===id);
   });
 }
@@ -1119,26 +1253,39 @@ function showScreen(id){
 function rankEmblem(rate,big){
   var r=rankOf(rate), idx=RANKS.indexOf(r), lvl=RANKS.length-1-idx; /* 0 bronze .. 6 predator */
   var gid="rg"+Math.floor(Math.random()*1e9);
-  var wings="";
-  if(lvl>=2){
-    var n=Math.min(3,lvl-1);
-    for(var i=0;i<n;i++){
-      var y=34+i*9, len=20-i*4;
-      wings+='<path d="M30 '+y+' L'+(30-len)+' '+(y-7)+' L'+(34-len)+' '+(y+3)+' L30 '+(y+5)+' Z" fill="url(#'+gid+')" opacity="'+(.95-i*.18)+'"/>';
-      wings+='<path d="M70 '+y+' L'+(70+len)+' '+(y-7)+' L'+(66+len)+' '+(y+3)+' L70 '+(y+5)+' Z" fill="url(#'+gid+')" opacity="'+(.95-i*.18)+'"/>';
-    }
+  var feathers="", chevrons="", crown="", horns="", gems="";
+  var wingN=1+Math.min(4,lvl); /* wings grow with rank */
+  for(var i=0;i<wingN;i++){
+    var y=40+i*8.5, len=26-i*3.5, op=(.98-i*.13).toFixed(2);
+    feathers+='<path d="M34 '+y+' L'+(34-len)+' '+(y-9)+' L'+(40-len)+' '+(y+2)+' L36 '+(y+6)+' Z" fill="url(#'+gid+')" opacity="'+op+'" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>';
+    feathers+='<path d="M66 '+y+' L'+(66+len)+' '+(y-9)+' L'+(60+len)+' '+(y+2)+' L64 '+(y+6)+' Z" fill="url(#'+gid+')" opacity="'+op+'" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>';
   }
-  var crown=lvl>=5?'<path d="M36 16 L42 6 L50 14 L58 6 L64 16 L62 22 L38 22 Z" fill="url(#'+gid+')" stroke="rgba(0,0,0,.35)"/>':"";
-  var gem=lvl>=3?'<path d="M50 66 L56 74 L50 84 L44 74 Z" fill="'+r.c1+'" stroke="rgba(255,255,255,.7)" stroke-width="1"/>':"";
-  var horns=lvl>=6?'<path d="M34 24 Q24 10 30 4 Q36 14 40 20 Z" fill="url(#'+gid+')"/><path d="M66 24 Q76 10 70 4 Q64 14 60 20 Z" fill="url(#'+gid+')"/>':"";
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs>'+
+  for(var c=0;c<Math.min(3,1+lvl);c++){
+    var cy=80+c*6;
+    chevrons+='<path d="M38 '+cy+' L50 '+(cy+6)+' L62 '+cy+' L62 '+(cy+4)+' L50 '+(cy+10)+' L38 '+(cy+4)+' Z" fill="url(#'+gid+')" opacity="'+(.95-c*.2)+'"/>';
+  }
+  if(lvl>=4) crown='<path d="M38 14 L44 4 L50 12 L56 4 L62 14 L60 20 L40 20 Z" fill="url(#'+gid+')" stroke="rgba(255,255,255,.6)" stroke-width="1"/>';
+  if(lvl>=6) horns='<path d="M36 22 Q22 12 26 2 Q36 10 42 18 Z" fill="url(#'+gid+')"/><path d="M64 22 Q78 12 74 2 Q64 10 58 18 Z" fill="url(#'+gid+')"/>';
+  if(lvl>=3) gems='<circle cx="50" cy="14" r="3.4" fill="#fff" opacity=".95"/><circle cx="30" cy="50" r="2.6" fill="'+r.c1+'"/><circle cx="70" cy="50" r="2.6" fill="'+r.c1+'"/>';
+  var glow=lvl>=2?'filter:drop-shadow(0 0 '+(4+lvl*2)+'px '+r.c1+')':'';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" style="'+glow+'"><defs>'+
     '<linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'+
-    '<stop offset="0" stop-color="'+r.c1+'"/><stop offset="1" stop-color="'+r.c2+'"/></linearGradient></defs>'+
-    wings+horns+crown+
-    '<path d="M50 12 L74 20 V46 Q74 72 50 90 Q26 72 26 46 V20 Z" fill="url(#'+gid+')" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>'+
-    '<path d="M50 19 L67 25 V46 Q67 66 50 81 Q33 66 33 46 V25 Z" fill="rgba(8,16,24,.42)"/>'+
-    '<path d="M50 19 L67 25 V40 Q58 34 50 34 Q42 34 33 40 V25 Z" fill="rgba(255,255,255,.20)"/>'+
-    gem+'</svg>';
+    '<stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="'+r.c1+'"/>'+
+    '<stop offset="1" stop-color="'+r.c2+'"/></linearGradient>'+
+    '<radialGradient id="'+gid+'c" cx=".5" cy=".38" r=".75">'+
+    '<stop offset="0" stop-color="'+r.c1+'"/><stop offset=".65" stop-color="'+r.c2+'"/>'+
+    '<stop offset="1" stop-color="#0a0f1e"/></radialGradient></defs>'+
+    feathers+horns+crown+
+    /* diamond frame */
+    '<path d="M50 8 L82 42 L50 92 L18 42 Z" fill="url(#'+gid+'c)" stroke="url(#'+gid+')" stroke-width="3.2" stroke-linejoin="round"/>'+
+    '<path d="M50 16 L74 42 L50 83 L26 42 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>'+
+    '<path d="M50 8 L82 42 L50 50 L18 42 Z" fill="rgba(255,255,255,.16)"/>'+
+    /* inner wings around droplet */
+    '<path d="M50 30 Q38 34 34 48 Q42 44 44 54 Q46 42 50 38 Q54 42 56 54 Q58 44 66 48 Q62 34 50 30Z" fill="url(#'+gid+')" opacity=".95"/>'+
+    /* central droplet */
+    '<path d="M50 34 Q60 48 60 56 Q60 66 50 66 Q40 66 40 56 Q40 48 50 34Z" fill="#eaf9ff" stroke="url(#'+gid+')" stroke-width="2"/>'+
+    '<ellipse cx="45.5" cy="54" rx="3" ry="5" fill="#fff" opacity=".9" transform="rotate(-18 45.5 54)"/>'+
+    gems+chevrons+'</svg>';
 }
 var SHAPE_ICONS={
   kettle:'<path d="M28 62 Q22 38 44 32 L58 32 Q80 38 74 62 Q72 70 62 70 L40 70 Q30 70 28 62Z"/><path d="M30 44 L10 30 L16 24 L34 36Z"/><path d="M72 40 Q90 34 88 52 Q86 64 74 62" fill="none" stroke-width="6"/><rect x="44" y="24" width="14" height="8" rx="3"/>',
@@ -1456,9 +1603,9 @@ function doPour(player,amount){
 }
 function cpuAmount(p){
   var lvl=battle.level, amt;
-  if(lvl<280) amt=rand(75,135);
-  else if(lvl<400) amt=rand(45,90);
-  else if(lvl<465) amt=rand(22,55);
+  if(lvl<280) amt=rand(38,50);
+  else if(lvl<400) amt=rand(30,50);
+  else if(lvl<465) amt=rand(18,42);
   else if(lvl<500) amt=rand(9,34);
   else amt=rand(2,16)*(1.25-p.skill*.6);
   /* skilled CPUs sometimes push the opponent into the danger zone */
@@ -1466,7 +1613,7 @@ function cpuAmount(p){
     amt=(500-lvl)+rand(2,14);
   }
   amt*=rand(.8,1.2);
-  return Math.max(1,Math.round(amt));
+  return clamp(Math.round(amt),1,50);
 }
 function maybeCpuTurn(){
   if(!battle || battle.online || battle.over || battle.busy) return;
@@ -1507,6 +1654,9 @@ function finishBattle(winner){
   }
   if(profile.level>=10) profile.exp=0;
   save();
+  fetch(SERVER+"/result",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({player_id:playerId,name:profile.name,rate:profile.rate,
+      wins:profile.wins,losses:Math.max(0,profile.games-profile.wins)})}).catch(function(){});
   if(placement===1){
     tone(660,0,.25,"sine",.12); tone(880,.14,.25,"sine",.12);
     tone(1108,.28,.4,"sine",.12); tone(1318,.42,.55,"sine",.1);
@@ -1543,7 +1693,7 @@ function setAmount(a){
   var risk=$("riskText");
   if(!battle){ risk.textContent=""; return; }
   if(a<=0){
-    risk.textContent="長押しで量をためて、離して注ぐ（単位 "+unitOf(profile.level)+"ml）";
+    risk.textContent="長押しでためて離して注ぐ（単位 "+unitOf(profile.level)+"ml・最大50ml）";
     risk.className="risk"; return;
   }
   var total=battle.level+a;
@@ -1564,8 +1714,8 @@ function myTurnNow(){
 function chargeStep(now){
   if(!charging) return;
   var dt=Math.min((now-chargeStart)/1000,.05); chargeStart=now;
-  var rate=34+chargeFloat*.55;
-  chargeFloat=Math.min(260,chargeFloat+rate*dt);
+  var rate=17+chargeFloat*.5;
+  chargeFloat=Math.min(50,chargeFloat+rate*dt);
   var unit=unitOf(profile.level);
   var a=Math.max(unit,Math.floor(chargeFloat/unit)*unit);
   if(a!==chargeAmount){
@@ -1573,14 +1723,14 @@ function chargeStep(now){
     if(a-lastTickUnit>=50){ lastTickUnit=a; vibrate(12); }
     tone(500+a*2.2,0,.05,"sine",.03);
   }
-  potTiltTarget=.1+clamp(a/260,0,1)*.3;
+  potTiltTarget=.1+clamp(a/50,0,1)*.3;
   chargeRaf=requestAnimationFrame(chargeStep);
 }
 function startCharge(e){
   if(e) e.preventDefault();
   audio();
   if(!myTurnNow() || charging) return;
-  charging=true; chargeFloat=unitOf(profile.level); lastTickUnit=0;
+  charging=true; pouring=true; pourSound(true); chargeFloat=unitOf(profile.level); lastTickUnit=0;
   chargeStart=performance.now();
   $("holdBtn").classList.add("charging");
   $("holdBtn").textContent="離して注ぐ！";
@@ -1589,7 +1739,7 @@ function startCharge(e){
 }
 function endCharge(){
   if(!charging) return;
-  charging=false;
+  charging=false; pouring=false; pourSound(false);
   cancelAnimationFrame(chargeRaf);
   $("holdBtn").classList.remove("charging");
   $("holdBtn").textContent="長押しで注ぐ量をためる";
@@ -1599,6 +1749,7 @@ function endCharge(){
   if(amount>0 && myTurnNow()) humanPour(amount);
 }
 function humanPour(amount){
+  amount=clamp(Math.round(amount),1,50);
   var me=currentPlayer();
   if(battle.online){
     battle.busy=true; renderBattle();
@@ -1648,36 +1799,109 @@ function renderSkins(){
     });
   });
 }
+var gachaBusy=false, gachaSkip=null;
 function pullGacha(){
   audio();
+  if(gachaBusy){ if(gachaSkip) gachaSkip(); return; }
   if(profile.coins<100){
-    $("gachaResult").innerHTML='<div class="big">コイン不足</div><div class="sub">対戦でコインを稼ごう</div>';
+    $("gachaResult").innerHTML='<div><div class="big">コイン不足</div><div class="sub">対戦でコインを稼ごう</div></div>';
     tone(220,0,.2,"square",.06); return;
   }
   profile.coins-=100;
   var roll=Math.random()*100;
   var rar=roll<5?"SSR":roll<17?"SR":roll<45?"R":"N";
   var type=Math.random()<.5?"pot":"glass";
-  var pool=SKINS.filter(function(s){return s.rar===rar && s.type===type;});
-  if(!pool.length) pool=SKINS.filter(function(s){return s.rar===rar;});
+  var pool=SKINS.filter(function(x){return x.rar===rar && x.type===type;});
+  if(!pool.length) pool=SKINS.filter(function(x){return x.rar===rar;});
   var got=pick(pool);
   var dup=profile.owned.includes(got.id);
   var refund={N:30,R:50,SR:80,SSR:150}[rar];
   if(dup) profile.coins+=refund; else profile.owned.push(got.id);
   save(); refreshHome();
-  if(rar==="SSR"){ tone(880,0,.3,"sine",.12); tone(1174,.15,.3,"sine",.12); tone(1568,.3,.5,"sine",.12); vibrate([50,40,120]); }
-  else if(rar==="SR"){ tone(784,0,.25,"sine",.1); tone(1046,.14,.35,"sine",.1); }
-  else tone(660,0,.2,"sine",.08);
+  gachaBusy=true;
+  $("pullBtn").textContent="スキップ";
   var gr=$("gachaResult");
-  gr.className="gacharesult glow-"+got.rar;
-  gr.innerHTML='<div class="rays"></div>'+
-    '<div class="pop"><div class="icon">'+skinIcon(got)+'</div>'+
-    '<div class="rar '+got.rar+'" style="font-size:15px">'+got.rar+'</div>'+
-    '<div class="big">'+got.name+'</div>'+
-    '<div class="sub">'+(got.type==="pot"?"注ぐ容器":"グラス")+" ・ "+got.desc+
-    (dup?"<br>重複のため "+refund+"コイン還元":"<br>スキン一覧から装備できる")+"</div></div>";
-  if(got.type==="pot") buildPot(got.shape); else { buildGlass(got.shape); updateWater(displayLevel); }
-  renderSkins();
+  gr.className="gachastage";
+  var orbCls=rar==="SSR"?"orb ssr shake":rar==="SR"?"orb sr shake":"orb shake";
+  gr.innerHTML='<div class="rays"></div><div class="flash"></div><div>'+
+    '<div class="'+orbCls+'" id="gachaOrb"></div>'+
+    '<div class="gachamsg" id="gachaMsg">オーブが震えている…</div></div>'+
+    '<button class="skipbtn" id="gachaSkipBtn">スキップ</button>';
+  noiseBurst(.5,900,.12); vibrate([30,40,30]);
+  var timers=[];
+  function later(ms,fn){ timers.push(setTimeout(fn,ms)); }
+  var dur={N:1100,R:1500,SR:2100,SSR:2900}[rar];
+  if(rar==="SR"||rar==="SSR"){
+    later(dur*.45,function(){
+      var m=$("gachaMsg"); if(m) m.textContent=rar==="SSR"?"金色に光ってる…！":"紫に光ってる…！";
+      tone(1046,0,.35,"sine",.1); vibrate(60);
+    });
+  }
+  if(rar==="SSR") later(dur*.72,function(){
+    var m=$("gachaMsg"); if(m) m.textContent="これは…！？";
+    tone(1318,0,.4,"sine",.12); noiseBurst(.4,1600,.14);
+  });
+  function reveal(){
+    timers.forEach(clearTimeout);
+    gachaBusy=false; gachaSkip=null;
+    $("pullBtn").textContent="1回引く（100コイン）";
+    if(rar==="SSR"){ tone(880,0,.3,"sine",.12); tone(1174,.15,.3,"sine",.12); tone(1568,.3,.55,"sine",.12); vibrate([50,40,140]); }
+    else if(rar==="SR"){ tone(784,0,.25,"sine",.1); tone(1046,.14,.35,"sine",.1); vibrate(70); }
+    else if(rar==="R"){ tone(720,0,.22,"sine",.09); tone(960,.12,.28,"sine",.09); }
+    else tone(660,0,.2,"sine",.08);
+    noiseBurst(.45,1200,.16);
+    gr.className="gachastage burst";
+    var particles="";
+    var cols={N:"#bdeffb",R:"#6fc7f5",SR:"#c99bf5",SSR:"#f0c75e"}[rar];
+    for(var i=0;i<26;i++){
+      var ang=Math.random()*Math.PI*2, dist=90+Math.random()*130;
+      particles+='<span class="particle" style="left:50%;top:42%;background:'+cols+
+        ';--dx:'+Math.round(Math.cos(ang)*dist)+'px;--dy:'+Math.round(Math.sin(ang)*dist-40)+'px"></span>';
+    }
+    gr.innerHTML='<div class="rays"></div><div class="flash"></div>'+particles+
+      '<div class="pop"><div class="icon">'+skinIcon(got)+'</div>'+
+      '<div class="rar '+got.rar+'" style="font-size:17px;letter-spacing:.3em">'+got.rar+'</div>'+
+      '<div class="big">'+got.name+'</div>'+
+      '<div class="sub">'+(got.type==="pot"?"注ぐ容器":"グラス")+" ・ "+got.desc+
+      (dup?"<br>重複のため "+refund+"コイン還元":"<br>NEW！スキン一覧から装備できる")+"</div></div>";
+    if(got.type==="pot") buildPot(got.shape); else { buildGlass(got.shape); updateWater(displayLevel); }
+    renderSkins(); refreshHome();
+  }
+  gachaSkip=reveal;
+  var sb=$("gachaSkipBtn");
+  if(sb) sb.addEventListener("click",function(e){ e.stopPropagation(); reveal(); });
+  later(dur,reveal);
+}
+
+
+/* ---------- home ranking ---------- */
+function renderHomeRanking(list){
+  var box=$("homeRanking"); if(!box) return;
+  if(!list || !list.length){
+    box.innerHTML='<div class="rankempty">まだランキング参加者がいないよ。<br>あなたのレート <b>'+profile.rate+'</b>（'+rankOf(profile.rate).name+'）— 対戦して1位を狙おう！</div>';
+    return;
+  }
+  box.innerHTML=list.slice(0,5).map(function(r,i){
+    var rate=Math.round(num(r.rate,1000));
+    var me=r.player_id===playerId;
+    return '<div class="rankrow'+(me?" me":"")+'"><span class="pos">'+(i+1)+'位</span>'+
+      '<span class="emb">'+rankEmblem(rate)+'</span>'+
+      '<span class="who">'+escapeHtml(r.name||"プレイヤー")+(me?"（あなた）":"")+'</span>'+
+      '<span class="rr">'+rankOf(rate).name+" "+rate+'</span></div>';
+  }).join("")+
+  '<div class="rankempty" style="padding-bottom:2px">あなたのレート <b>'+profile.rate+'</b>（'+rankOf(profile.rate).name+'）</div>';
+}
+function fetchHomeRanking(){
+  renderHomeRanking(null);
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },5000);
+  fetch(SERVER+"/ranking?limit=5",{signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){ clearTimeout(to); if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function(d){ renderHomeRanking(d.ranking||d.scores||[]); })
+  .catch(function(){ clearTimeout(to); renderHomeRanking([]); });
+}
+function goHome(){
+  refreshHome(); showScreen("scr-home"); fetchHomeRanking();
 }
 
 /* ---------- wiring ---------- */
@@ -1690,16 +1914,20 @@ $("nameInput").addEventListener("change",function(){
   profile.name=$("nameInput").value.trim().slice(0,12)||"プレイヤー";
   save(); refreshHome();
 });
+$("scr-title").addEventListener("click",function(){
+  audio(); tone(660,0,.15,"sine",.09); tone(990,.1,.22,"sine",.09); vibrate(25);
+  goHome();
+});
 $("startBtn").addEventListener("click",startMatching);
 $("rematchBtn").addEventListener("click",startMatching);
 $("homeBtn").addEventListener("click",function(){
   battle=null; targetLevel=0; updateWater(0);
   if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
-  refreshHome(); showScreen("scr-home");
+  goHome();
 });
 $("cancelMatchBtn").addEventListener("click",function(){
   matchGen++; clearInterval(matchTimer); leaveOnline();
-  refreshHome(); showScreen("scr-home");
+  goHome();
 });
 $("cpuNowBtn").addEventListener("click",function(){
   matchGen++; clearInterval(matchTimer); leaveOnline();
@@ -1708,7 +1936,7 @@ $("cpuNowBtn").addEventListener("click",function(){
 $("quitBtn").addEventListener("click",function(){
   matchGen++; leaveOnline(); battle=null; pouring=false; potTiltTarget=0; pourSound(false);
   targetLevel=0; updateWater(0); if(puddleMesh) puddleMesh.scale.set(.001,.001,.001);
-  refreshHome(); showScreen("scr-home");
+  goHome();
 });
 var holdBtn=$("holdBtn");
 holdBtn.addEventListener("pointerdown",startCharge);
@@ -1778,16 +2006,23 @@ try{
     $("standings").innerHTML='<div><span class="pos">1位</span><span class="who">あなた</span><span class="rr">ブロンズ 1016</span></div><div><span class="pos">2位</span><span class="who">CPU・ミドリ</span><span class="rr">ブロンズ 994</span></div>';
     $("rewardCoins").textContent="+80"; $("rewardExp").textContent="+35"; $("rewardUnit").textContent="10ml";
   }
-  if(scr==="gacha"){ $("ov-gacha").classList.add("on"); previewSpin=true;
+  if(scr==="gacha"){ showScreen("scr-home"); $("ov-gacha").classList.add("on"); previewSpin=true;
     var got=skinById(qp.get("got")||"pot-gold");
-    var gr2=$("gachaResult"); gr2.className="gacharesult glow-"+got.rar;
+    var gr2=$("gachaResult"); gr2.className="gachastage burst";
     gr2.innerHTML='<div class="rays"></div><div class="pop"><div class="icon">'+skinIcon(got)+'</div>'+
       '<div class="rar '+got.rar+'" style="font-size:15px">'+got.rar+'</div><div class="big">'+got.name+'</div>'+
       '<div class="sub">'+got.desc+'</div></div>';
   }
-  if(scr==="skins"){ skinTab=qp.get("tab")==="glass"?"glass":"pot"; renderSkins();
+  if(scr==="skins"){ showScreen("scr-home"); skinTab=qp.get("tab")==="glass"?"glass":"pot"; renderSkins();
     $("ov-skins").classList.add("on"); previewSpin=true; }
   if(scr==="match"){ showScreen("scr-match"); }
+  if(scr==="home"){ goHome(); }
+  if(scr==="title"){ showScreen("scr-title"); }
+  if(scr==="pour"){ showScreen("scr-battle"); pouring=true; targetLevel=targetLevel||320; updateWater(targetLevel);
+    $("playerCards").innerHTML='<div class="pcard turn"><div class="nm">あなた</div><div class="rt">ブロンズ 1000</div><div class="st">注いでいる</div></div><div class="pcard"><div class="nm">CPU・ミドリ</div><div class="rt">ブロンズ 1010</div><div class="st">待機中</div></div>';
+    $("levelMl").textContent=Math.round(targetLevel); $("turnMsg").textContent="あなたの番";
+    setAmount(50);
+  }
 }catch(e){} }catch(e){ waterMesh=null; }
 refreshHome();
 renderSkins();
