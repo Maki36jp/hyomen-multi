@@ -319,6 +319,12 @@
   .rankrow .rr{color:#cfe9f7;font-variant-numeric:tabular-nums}
   .rankrow.me{box-shadow:inset 0 0 0 1px rgba(127,208,245,.7);background:rgba(87,200,242,.13)}
   .rankempty{color:var(--sub);font-size:13px;padding:8px 2px;line-height:1.7}
+  .ranklist{max-height:308px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;padding-right:2px}
+  .rankrow .pos{width:46px;flex:0 0 auto}
+  .ranksep{text-align:center;color:var(--faint);font-size:13px;letter-spacing:.3em;padding:5px 0 2px}
+  .rankaround{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.18)}
+  .rankaround .rankaround-label{font-size:12px;font-weight:900;color:#ffd98a;padding:2px 8px 5px}
   /* gacha stage */
   .gachastage{position:relative;min-height:348px;border-radius:20px;overflow:hidden;text-align:center;
     display:grid;place-items:center;padding:26px 10px;
@@ -20454,30 +20460,40 @@ function pullGacha(){
 
 
 /* ---------- home ranking ---------- */
-function renderHomeRanking(list){
+function rankRowHtml(r){
+  var rate=Math.round(num(r.rate,1000));
+  var me=r.player_id===playerId;
+  return '<div class="rankrow'+(me?" me":"")+'"><span class="pos">'+(r.rank||"?")+'位</span>'+
+    '<span class="emb">'+rankEmblem(rate)+'</span>'+
+    '<span class="who">'+escapeHtml(r.name||"プレイヤー")+(me?"（あなた）":"")+'</span>'+
+    '<span class="rr">'+rankOf(rate).name+" "+rate+'</span></div>';
+}
+function renderHomeRanking(data){
   var box=$("homeRanking"); if(!box) return;
+  var list=data?data.ranking:null;
   if(!list || !list.length){
     box.innerHTML='<div class="rankempty">まだランキング参加者がいないよ。<br>あなたのレート <b>'+profile.rate+'</b>（'+rankOf(profile.rate).name+'）— 対戦して1位を狙おう！</div>';
     return;
   }
-  box.innerHTML=list.slice(0,5).map(function(r,i){
-    var rate=Math.round(num(r.rate,1000));
-    var me=r.player_id===playerId;
-    return '<div class="rankrow'+(me?" me":"")+'"><span class="pos">'+(i+1)+'位</span>'+
-      '<span class="emb">'+rankEmblem(rate)+'</span>'+
-      '<span class="who">'+escapeHtml(r.name||"プレイヤー")+(me?"（あなた）":"")+'</span>'+
-      '<span class="rr">'+rankOf(rate).name+" "+rate+'</span></div>';
-  }).join("")+
-  '<div class="rankempty" style="padding-bottom:2px">あなたのレート <b>'+profile.rate+'</b>（'+rankOf(profile.rate).name+'）</div>';
+  var html='<div class="ranklist">'+list.map(rankRowHtml).join("")+'</div>';
+  var me=data.me;
+  if(me && me.rank>list.length && data.around && data.around.length){
+    html+='<div class="ranksep">・・・</div><div class="rankaround">'+
+      '<div class="rankaround-label">あなたの付近（'+me.rank+'位）</div>'+
+      data.around.map(rankRowHtml).join("")+'</div>';
+  }
+  html+='<div class="rankempty" style="padding-bottom:2px">あなたのレート <b>'+profile.rate+'</b>（'+rankOf(profile.rate).name+'）'+
+    (me?'　現在 <b>'+me.rank+'位</b>':'')+'</div>';
+  box.innerHTML=html;
 }
 function fetchHomeRanking(){
-  renderHomeRanking(null);
+  var box=$("homeRanking"); if(box) box.innerHTML='<div class="rankempty">ランキング読み込み中…</div>';
   var ctrl=("AbortController" in window)?new AbortController():null;
   var to=setTimeout(function(){ if(ctrl) ctrl.abort(); },5000);
-  fetch(SERVER+"/ranking?limit=5",{signal:ctrl?ctrl.signal:undefined})
+  fetch(SERVER+"/ranking?limit=100&player_id="+encodeURIComponent(playerId),{signal:ctrl?ctrl.signal:undefined})
   .then(function(r){ clearTimeout(to); if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(function(d){ renderHomeRanking(d.ranking||d.scores||[]); })
-  .catch(function(){ clearTimeout(to); renderHomeRanking([]); });
+  .then(function(d){ renderHomeRanking({ranking:d.ranking||d.scores||[],me:d.me||null,around:d.around||[]}); })
+  .catch(function(){ clearTimeout(to); renderHomeRanking(null); });
 }
 function goHome(){
   refreshHome(); showScreen("scr-home"); fetchHomeRanking();
